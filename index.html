@@ -1,0 +1,3100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>第二篇｜地獄禮物 — 3D 暗影投射立體書</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --beam-primary: #f43f5e;
+      --beam-secondary: #a855f7;
+      --beam-glow: rgba(244, 63, 94, 0.45);
+      --parchment-light: #f5ede2;
+      --parchment-shadow: #cbb7a3;
+      --ink-color: #1c1215;
+      --silver-foil: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: 'Noto Serif TC', serif;
+      background: radial-gradient(ellipse at 50% 48%, #1d1016 0%, #0b060a 56%, #020204 100%);
+      color: #f8fafc;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Dark Obsidian & Aged Mahogany Tabletop with Eerie Crimson Reflection */
+    .wooden-table-surface {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 52%, var(--beam-glow) 0%, rgba(24, 10, 28, 0.42) 42%, rgba(2, 2, 5, 0.96) 82%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(38, 17, 22, 0.36) 0px,
+          rgba(20, 10, 14, 0.48) 18px,
+          rgba(44, 19, 26, 0.32) 36px,
+          rgba(15, 7, 10, 0.54) 54px
+        );
+      transition: background 1.2s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Gothic Christmas × Dark Wonderland Tabletop Props */
+    .table-props-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .table-prop {
+      position: absolute;
+      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.88));
+      opacity: 0.92;
+      transition: transform 0.6s ease;
+    }
+
+    .candle-flicker {
+      animation: eerieCandlePulse 1.9s ease-in-out infinite alternate;
+      transform-origin: center bottom;
+    }
+
+    @keyframes eerieCandlePulse {
+      0% { transform: scale(0.92) rotate(-3deg); opacity: 0.78; }
+      50% { transform: scale(1.06) rotate(2deg); opacity: 1; }
+      100% { transform: scale(0.96) rotate(-1deg); opacity: 0.86; }
+    }
+
+    /* Mist, Ash & Eerie Sparks Canvas */
+    #magic-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* 3D Perspective Stage */
+    .stage-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1500px;
+      perspective-origin: 50% 34%;
+      z-index: 10;
+      overflow: visible;
+    }
+
+    /* Camera Rig Holding the Compact Flat Cursed Grimoire Steady on the Table */
+    .camera-rig {
+      position: relative;
+      width: min(86vw, 760px);
+      height: min(33dvh, 270px);
+      transform-style: preserve-3d;
+      transform: rotateX(50deg) rotateY(0deg) translateY(clamp(108px, 21dvh, 178px));
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.reading-angle .camera-rig {
+      transform: rotateX(22deg) rotateY(0deg) translateY(clamp(92px, 18dvh, 152px));
+    }
+
+    /* 3D Book Body & Centering Shift When Closed */
+    .book-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transform: translateX(0%);
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .book-body.is-closed-front {
+      transform: translateX(-25%);
+    }
+
+    .book-body.is-closed-back {
+      transform: translateX(25%);
+    }
+
+    /* Thick Obsidian-Crimson Hardcover Base & Weathered Paper Stacks */
+    .book-base-block {
+      position: absolute;
+      inset: -6px -8px -14px -8px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #1b080e 0%, #090612 50%, #1c0918 100%);
+      border: 2px solid rgba(244, 63, 94, 0.62);
+      box-shadow:
+        0 28px 60px rgba(0, 0, 0, 0.92),
+        0 0 45px var(--beam-glow);
+      transform: translateZ(-14px);
+      transition: opacity 0.6s ease, box-shadow 1s ease;
+    }
+
+    .book-body.is-closed-front .book-base-block,
+    .book-body.is-closed-back .book-base-block {
+      opacity: 0;
+    }
+
+    .page-stack-left,
+    .page-stack-right {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: calc(50% - 8px);
+      background: repeating-linear-gradient(
+        180deg,
+        #d8c7b6 0px,
+        #b8a391 2px,
+        #e7d8c9 4px
+      );
+      transform: translateZ(-7px);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.65);
+      transition: opacity 0.5s ease;
+    }
+
+    .page-stack-left {
+      left: 6px;
+      border-radius: 14px 2px 2px 14px;
+    }
+
+    .page-stack-right {
+      right: 6px;
+      border-radius: 2px 14px 14px 2px;
+    }
+
+    .book-body.is-closed-front .page-stack-left,
+    .book-body.is-closed-front .page-stack-right,
+    .book-body.is-closed-back .page-stack-left,
+    .book-body.is-closed-back .page-stack-right {
+      opacity: 0;
+    }
+
+    /* Eerie Crimson Spine Gutter */
+    .book-spine-gutter {
+      position: absolute;
+      left: calc(50% - 14px);
+      top: 0;
+      bottom: 0;
+      width: 28px;
+      background: radial-gradient(ellipse at center, var(--beam-primary) 0%, rgba(244, 63, 94, 0.16) 60%, transparent 100%);
+      transform: translateZ(2px);
+      pointer-events: none;
+      opacity: 0.88;
+      z-index: 45;
+      transition: opacity 0.6s ease;
+    }
+
+    .book-body.is-closed-front .book-spine-gutter,
+    .book-body.is-closed-back .book-spine-gutter {
+      opacity: 0;
+    }
+
+    /* Individual 3D Turning Book Leaves */
+    .leaf {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 50%;
+      height: 100%;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 0.95s cubic-bezier(0.26, 0.86, 0.24, 1);
+      cursor: pointer;
+    }
+
+    .leaf.flipped {
+      transform: rotateY(-180deg);
+    }
+
+    .page-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 4px 16px 16px 4px;
+      background: linear-gradient(135deg, var(--parchment-light) 0%, #eadccf 62%, var(--parchment-shadow) 100%);
+      box-shadow:
+        inset 18px 0 28px rgba(42, 18, 24, 0.2),
+        0 6px 18px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .page-back {
+      transform: rotateY(180deg);
+      border-radius: 16px 4px 4px 16px;
+      background: linear-gradient(225deg, var(--parchment-light) 0%, #eadccf 62%, var(--parchment-shadow) 100%);
+      box-shadow:
+        inset -18px 0 28px rgba(42, 18, 24, 0.2),
+        0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .page-glow-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0% 50%, var(--beam-glow) 0%, transparent 65%);
+      opacity: 0.38;
+      pointer-events: none;
+      transition: background 1s ease;
+    }
+
+    .page-back .page-glow-overlay {
+      background: radial-gradient(circle at 100% 50%, var(--beam-glow) 0%, transparent 65%);
+    }
+
+    /* Crimson-Obsidian Velvet & Silver-Rose Hardcover */
+    .antique-cover {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(244, 63, 94, 0.26) 0%, transparent 64%),
+        linear-gradient(145deg, #240912 0%, #0d0818 52%, #1d091d 100%) !important;
+      border: 2.5px solid #f43f5e;
+      box-shadow:
+        inset 0 0 0 7px rgba(244, 63, 94, 0.16),
+        inset 0 0 38px rgba(0, 0, 0, 0.82),
+        0 20px 48px rgba(0, 0, 0, 0.88) !important;
+    }
+
+    .crimson-emboss {
+      background: linear-gradient(180deg, #ffe4e6 0%, #fb7185 50%, #be123c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.92));
+    }
+
+    /* 3D Shadow-Light Circle Anchored Flat on the Open Book */
+    .hologram-anchor {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      transform: translateZ(14px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.65s ease;
+      z-index: 60;
+    }
+
+    .hologram-anchor.active {
+      opacity: 1;
+    }
+
+    .magic-circle-base {
+      position: absolute;
+      left: -175px;
+      top: -175px;
+      width: 350px;
+      height: 350px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--beam-primary);
+      box-shadow:
+        0 0 38px var(--beam-glow),
+        inset 0 0 30px var(--beam-glow);
+      animation: spinSlow 28s linear infinite;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      pointer-events: none;
+    }
+
+    .hologram-anchor.retracting .magic-circle-base {
+      transform: scale(0.32);
+      opacity: 0.12;
+      transition: transform 0.28s cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 0.24s ease;
+    }
+
+    .magic-circle-inner {
+      position: absolute;
+      inset: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 63, 94, 0.42);
+      animation: spinReverse 18s linear infinite;
+    }
+
+    /* Upright Holographic Stage Aligned Above the Open Book & Safely Below Header */
+    .projection-stage-overlay {
+      position: fixed;
+      left: 50%;
+      top: var(--proj-top, 64px);
+      width: min(94vw, 880px);
+      height: var(--proj-height, 420px);
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 22;
+      transition: opacity 0.45s ease;
+    }
+
+    .projection-stage-overlay.active {
+      opacity: 1;
+    }
+
+    /* Volumetric Spectral Beam Rising from Both Left & Right Book Pages */
+    .volumetric-beam {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform-origin: 50% 100%;
+      transform: translateX(-50%) scaleY(1) scaleX(1);
+      width: 100%;
+      height: 100%;
+      opacity: 1;
+      background: linear-gradient(
+        0deg,
+        var(--beam-glow) 0%,
+        rgba(168, 85, 247, 0.14) 52%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      clip-path: polygon(18% 100%, 82% 100%, 100% 0%, 0% 0%);
+      filter: blur(7px);
+      pointer-events: none;
+      transition:
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.52s ease,
+        background 1s ease;
+    }
+
+    .projection-stage-overlay.retracting .volumetric-beam {
+      transform: translateX(-50%) scaleY(0.02) scaleX(0.24);
+      opacity: 0;
+      transition:
+        transform 0.28s cubic-bezier(0.55, 0.06, 0.68, 0.19),
+        opacity 0.24s ease;
+    }
+
+    /* Dedicated Top Zone for Floating Holographic Illustration */
+    .hologram-scene-card {
+      position: relative;
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      padding: 4px 8px 2px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: drop-shadow(0 0 14px var(--beam-primary)) drop-shadow(0 0 28px var(--beam-secondary));
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 3;
+      transition:
+        transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.52s ease;
+    }
+
+    .hologram-float-wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: hoverFloat 4.2s ease-in-out infinite;
+    }
+
+    .hologram-float-wrapper svg {
+      width: 100%;
+      height: 100%;
+      max-width: min(94%, 620px);
+      max-height: 100%;
+      overflow: visible;
+    }
+
+    .projection-stage-overlay.retracting .hologram-scene-card {
+      opacity: 0;
+      transform: translateY(180px) scale(0.1);
+      pointer-events: none;
+      transition:
+        transform 0.28s cubic-bezier(0.55, 0.06, 0.68, 0.19),
+        opacity 0.22s ease;
+    }
+
+    .hologram-scene-card.burst-pulse {
+      animation: burstScale 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Compact Full-View Story Plaque Hugging Its Text Directly Below Illustration */
+    .hologram-story-projection {
+      position: relative;
+      flex: 0 0 auto;
+      height: auto;
+      min-height: 0;
+      width: 100%;
+      overflow: visible;
+      pointer-events: auto;
+      user-select: text;
+      z-index: 4;
+      padding: 10px 18px 12px 18px;
+      margin-bottom: 2px;
+      border-radius: 16px;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      background:
+        linear-gradient(180deg, rgba(16, 10, 20, 0.88) 0%, rgba(12, 8, 18, 0.96) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid var(--beam-primary);
+      box-shadow:
+        0 0 28px var(--beam-glow),
+        inset 0 0 22px rgba(244, 63, 94, 0.14);
+      transition:
+        transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
+        opacity 0.48s ease 0.05s,
+        border-color 1s ease,
+        box-shadow 1s ease;
+    }
+
+    .hologram-story-projection::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(244, 63, 94, 0.03) 0px,
+        rgba(244, 63, 94, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      pointer-events: none;
+    }
+
+    .projection-stage-overlay.retracting .hologram-story-projection {
+      opacity: 0;
+      transform: translateY(90px) scale(0.14);
+      pointer-events: none;
+      transition:
+        transform 0.28s cubic-bezier(0.55, 0.06, 0.68, 0.19),
+        opacity 0.22s ease;
+    }
+
+    .projected-story-text {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(0.88rem, 1.26vw, 1.06rem);
+      line-height: 1.58;
+      color: #fff1f2;
+      text-align: justify;
+      letter-spacing: 0.025em;
+      text-shadow: 0 0 12px rgba(244, 63, 94, 0.42), 0 1px 3px rgba(0, 0, 0, 0.92);
+    }
+
+    .projected-story-text p + p {
+      margin-top: 0.32em;
+    }
+
+    /* Host Stage Direction Pill (for Spread 9 dramatic pauses) */
+    .host-cue {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 8px;
+      font-size: 0.88em;
+      font-style: italic;
+      color: #e9d5ff;
+      background: rgba(126, 34, 206, 0.28);
+      border: 1px dashed rgba(192, 132, 252, 0.55);
+    }
+
+    /* Rich Dynamic SVG Animations Inside Holographic Projections */
+    .holo-hop {
+      animation: holoHop 1.1s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center bottom;
+    }
+    .holo-swing {
+      animation: holoSwing 1.4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: top center;
+    }
+    .holo-spin-cw {
+      animation: spinSlow 18s linear infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .holo-spin-ccw {
+      animation: spinReverse 14s linear infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .holo-float-slow {
+      animation: holoFloatSlow 3.2s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .holo-float-alt {
+      animation: holoFloatAlt 3.6s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .holo-blink {
+      animation: holoBlink 3.6s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .holo-steam {
+      animation: holoSteam 2.4s ease-out infinite;
+      transform-box: fill-box;
+      transform-origin: bottom center;
+    }
+    .holo-steam-delay {
+      animation: holoSteam 2.4s ease-out 1.1s infinite;
+      transform-box: fill-box;
+      transform-origin: bottom center;
+    }
+    .holo-step-1 { animation: holoStepPulse 2.4s ease-in-out 0s infinite; }
+    .holo-step-2 { animation: holoStepPulse 2.4s ease-in-out 0.6s infinite; }
+    .holo-step-3 { animation: holoStepPulse 2.4s ease-in-out 1.2s infinite; }
+    .holo-step-4 { animation: holoStepPulse 2.4s ease-in-out 1.8s infinite; }
+    .holo-twinkle {
+      animation: holoTwinkle 1.6s ease-in-out infinite alternate;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .holo-twinkle-alt {
+      animation: holoTwinkle 1.6s ease-in-out 0.8s infinite alternate;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .holo-bell {
+      animation: holoBellSwing 1.5s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: top center;
+    }
+    .holo-pulse-glow {
+      animation: holoPulseGlow 2.1s ease-in-out infinite alternate;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .holo-twitch {
+      animation: holoTwitch 2.6s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: bottom center;
+    }
+    .holo-ghost-shift {
+      animation: holoGhostShift 3.8s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes holoHop {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      45% { transform: translateY(-10px) rotate(-4deg); }
+    }
+    @keyframes holoSwing {
+      0%, 100% { transform: rotate(-14deg); }
+      50% { transform: rotate(16deg); }
+    }
+    @keyframes holoFloatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-9px) rotate(4deg); }
+    }
+    @keyframes holoFloatAlt {
+      0%, 100% { transform: translateY(-6px) rotate(5deg); }
+      50% { transform: translateY(5px) rotate(-5deg); }
+    }
+    @keyframes holoBlink {
+      0%, 44%, 52%, 100% { transform: scaleY(1); }
+      48% { transform: scaleY(0.08); }
+    }
+    @keyframes holoSteam {
+      0% { opacity: 0; transform: translateY(4px) scaleY(0.7); }
+      40% { opacity: 0.95; }
+      100% { opacity: 0; transform: translateY(-18px) scaleY(1.25); }
+    }
+    @keyframes holoStepPulse {
+      0%, 100% { opacity: 0.24; transform: scale(0.92); }
+      35% { opacity: 1; transform: scale(1.26); }
+    }
+    @keyframes holoTwinkle {
+      0% { opacity: 0.35; transform: scale(0.84); }
+      100% { opacity: 1; transform: scale(1.24); }
+    }
+    @keyframes holoBellSwing {
+      0%, 100% { transform: rotate(-12deg); }
+      50% { transform: rotate(12deg); }
+    }
+    @keyframes holoPulseGlow {
+      0% { transform: scale(0.94); opacity: 0.82; }
+      100% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes holoTwitch {
+      0%, 76%, 100% { transform: rotate(0deg); }
+      82% { transform: rotate(-11deg); }
+      88% { transform: rotate(9deg); }
+      94% { transform: rotate(-5deg); }
+    }
+    @keyframes holoGhostShift {
+      0%, 100% { transform: translateX(0px); opacity: 0.9; }
+      45% { transform: translateX(0px); opacity: 0.2; }
+      50% { transform: translateX(218px); opacity: 0.2; }
+      58%, 92% { transform: translateX(218px); opacity: 0.95; }
+    }
+
+    @keyframes burstScale {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.15) translateY(-14px); filter: drop-shadow(0 0 32px #f43f5e) drop-shadow(0 0 54px #e9d5ff); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    /* Illuminated Dark-Shadow Optical Projector Pages on the Flat Book */
+    .page-inner-border {
+      position: relative;
+      flex: 1;
+      margin: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid rgba(159, 18, 57, 0.58);
+      box-shadow:
+        inset 0 0 0 3px rgba(245, 237, 226, 0.5),
+        inset 0 0 0 4.5px rgba(88, 28, 135, 0.28),
+        inset 0 0 28px rgba(136, 19, 55, 0.14);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .page-xmas-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .page-content-layer {
+      position: relative;
+      z-index: 3;
+    }
+
+    .projector-lens-pulse {
+      animation: lensGlowPulse 2.4s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+
+    @keyframes lensGlowPulse {
+      0% { transform: scale(0.95); opacity: 0.72; }
+      100% { transform: scale(1.06); opacity: 1; }
+    }
+
+    /* Directional Cue Badges for Gift Exchange Game */
+    .cue-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0px 8px;
+      margin: 0 2px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.95em;
+      line-height: 1.45;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: all 0.3s ease;
+    }
+
+    .cue-left {
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      color: #ffffff;
+      border: 1px solid #fda4af;
+    }
+
+    .cue-right {
+      background: linear-gradient(135deg, #059669, #065f46);
+      color: #ffffff;
+      border: 1px solid #6ee7b7;
+    }
+
+    .cue-across {
+      background: linear-gradient(135deg, #9333ea, #6b21a8);
+      color: #ffffff;
+      border: 1px solid #e9d5ff;
+    }
+
+    body.pure-mode .cue-badge {
+      background: transparent !important;
+      color: #fda4af !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      text-shadow: 0 0 10px rgba(244, 63, 94, 0.75);
+    }
+    body.pure-mode .cue-arrow {
+      display: none !important;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes hoverFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    header,
+    footer {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    /* Fullscreen & Immersive Theatre Projection Mode */
+    body.theatre-fullscreen header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      transform: translateY(-115%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    body.theatre-fullscreen footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      transform: translateY(115%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    body.theatre-fullscreen .projection-stage-overlay {
+      width: min(96vw, 960px);
+    }
+    body.theatre-fullscreen .hologram-float-wrapper svg {
+      max-width: min(95%, 680px);
+    }
+    body.theatre-fullscreen .projected-story-text {
+      font-size: clamp(0.94rem, 1.38vw, 1.14rem);
+      line-height: 1.64;
+    }
+    body.theatre-fullscreen .camera-rig {
+      transform: rotateX(48deg) rotateY(0deg) translateY(clamp(112px, 22dvh, 184px)) scale(1.04);
+    }
+    body.theatre-fullscreen.reading-angle .camera-rig {
+      transform: rotateX(20deg) rotateY(0deg) translateY(clamp(94px, 19dvh, 156px)) scale(1.02);
+    }
+
+    .fullscreen-hud {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    body.theatre-fullscreen .fullscreen-hud {
+      opacity: 1;
+    }
+    body.theatre-fullscreen .fullscreen-hud button {
+      pointer-events: auto;
+    }
+
+    /* Game Rules & Dual-Circle Formation Modal */
+    .rules-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(4, 3, 8, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .rules-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .rules-modal-card {
+      width: 100%;
+      max-width: 1040px;
+      max-height: 94dvh;
+      overflow-y: auto;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(24, 12, 22, 0.97) 0%, rgba(11, 8, 18, 0.99) 100%);
+      border: 1.5px solid rgba(244, 63, 94, 0.55);
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.92),
+        0 0 40px rgba(244, 63, 94, 0.28);
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .rules-modal-backdrop.open .rules-modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .diagram-arrow-flow {
+      stroke-dasharray: 8 6;
+      animation: diagramDashFlow 1.1s linear infinite;
+    }
+
+    @keyframes diagramDashFlow {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 768px) {
+      .camera-rig {
+        width: 88vw;
+        height: 27dvh;
+        transform: rotateX(40deg) translateY(clamp(104px, 21dvh, 162px));
+      }
+      body.reading-angle .camera-rig {
+        transform: rotateX(18deg) translateY(clamp(88px, 18dvh, 138px));
+      }
+      .magic-circle-base {
+        width: 210px;
+        height: 210px;
+        left: -105px;
+        top: -105px;
+      }
+      .hologram-scene-card {
+        padding: 4px 4px 2px 4px;
+      }
+      .hologram-story-projection {
+        padding: 7px 11px 9px 11px;
+        margin-bottom: 2px;
+      }
+      .projection-stage-overlay.retracting .hologram-scene-card {
+        transform: translateY(130px) scale(0.1);
+      }
+      .projection-stage-overlay.retracting .hologram-story-projection {
+        transform: translateY(68px) scale(0.14);
+      }
+      .projected-story-text {
+        font-size: 0.78rem;
+        line-height: 1.44;
+      }
+      .page-inner-border {
+        margin: 6px;
+        padding: 7px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dark Obsidian & Mahogany Tabletop Surface -->
+  <div class="wooden-table-surface" id="table-surface"></div>
+
+  <!-- Dark Wonderland × Gothic Christmas Tabletop Props Surrounding the Book -->
+  <div class="table-props-layer" aria-hidden="true">
+    <!-- Top-Left: Thorny Crimson Wreath & Cracked Midnight Pocket Watch -->
+    <svg class="table-prop" style="top: 52px; left: 10px; width: clamp(104px, 14vw, 185px); height: clamp(104px, 14vw, 185px);" viewBox="0 0 180 180">
+      <circle cx="72" cy="74" r="46" fill="none" stroke="#1f1218" stroke-width="18" stroke-dasharray="14 6"/>
+      <circle cx="72" cy="74" r="44" fill="none" stroke="#881337" stroke-width="9" stroke-dasharray="9 8"/>
+      <circle cx="42" cy="46" r="5" fill="#f43f5e"/><circle cx="50" cy="42" r="4" fill="#a855f7"/>
+      <circle cx="104" cy="52" r="5.5" fill="#e11d48"/><circle cx="96" cy="108" r="5" fill="#f43f5e"/>
+      <path d="M72 28 L54 16 L60 32 Z M72 28 L90 16 L84 32 Z" fill="#4c0519" stroke="#fb7185" stroke-width="1"/>
+      <path d="M114 96 Q142 112 136 142" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="132" cy="144" r="21" fill="#090612" stroke="#cbd5e1" stroke-width="3.2"/>
+      <circle cx="132" cy="144" r="16" fill="#1e1b2e"/>
+      <line x1="132" y1="144" x2="132" y2="131" stroke="#f43f5e" stroke-width="2.2"/>
+      <line x1="132" y1="144" x2="132" y2="134" stroke="#e2e8f0" stroke-width="1.8"/>
+    </svg>
+
+    <!-- Top-Right: Crimson Potion Bottle, Dark Toadstool & Bleeding Black Candle -->
+    <svg class="table-prop" style="top: 52px; right: 10px; width: clamp(108px, 15vw, 195px); height: clamp(108px, 15vw, 195px);" viewBox="0 0 190 190">
+      <rect x="126" y="64" width="24" height="58" rx="4" fill="#1f1726" stroke="#a855f7" stroke-width="1.5"/>
+      <path d="M126 74 Q138 84 150 74" fill="none" stroke="#e11d48" stroke-width="3.5"/>
+      <ellipse class="candle-flicker" cx="138" cy="50" rx="6" ry="12" fill="#fb7185"/>
+      <ellipse class="candle-flicker" cx="138" cy="52" rx="3" ry="6" fill="#e9d5ff"/>
+      <path d="M84 114 L96 114 L98 144 L82 144 Z" fill="#cbd5e1"/>
+      <path d="M64 114 C64 84 116 84 116 114 Z" fill="#881337" stroke="#fda4af" stroke-width="1.5"/>
+      <circle cx="80" cy="101" r="4" fill="#090612"/><circle cx="98" cy="98" r="4.5" fill="#090612"/><circle cx="90" cy="108" r="3" fill="#090612"/>
+      <rect x="34" y="96" width="28" height="42" rx="7" fill="rgba(225, 29, 72, 0.55)" stroke="#fda4af" stroke-width="2"/>
+      <rect x="42" y="84" width="12" height="12" fill="rgba(225, 29, 72, 0.65)" stroke="#fda4af" stroke-width="1.5"/>
+      <rect x="43" y="78" width="10" height="6" rx="1.5" fill="#475569"/>
+      <rect x="18" y="106" width="35" height="14" rx="2" transform="rotate(-14 18 106)" fill="#1e1b2e" stroke="#f43f5e" stroke-width="1"/>
+      <text x="21" y="115" font-size="5.3" font-weight="bold" fill="#fda4af" transform="rotate(-14 21 115)">MIDNIGHT</text>
+    </svg>
+
+    <!-- Bottom-Left: Shadow Playing Cards (Ace of Spades, Queen of Hearts) & Black-Red Candy Cane -->
+    <svg class="table-prop" style="bottom: 54px; left: 10px; width: clamp(114px, 14vw, 180px); height: clamp(104px, 13vw, 165px);" viewBox="0 0 170 150">
+      <g transform="translate(36, 62) rotate(-18)">
+        <rect x="0" y="0" width="44" height="62" rx="5" fill="#18121e" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="6" y="14" font-size="11" font-weight="bold" fill="#e2e8f0">A♠</text>
+        <text x="15" y="38" font-size="22" fill="#e2e8f0">♠</text>
+      </g>
+      <g transform="translate(66, 54) rotate(8)">
+        <rect x="0" y="0" width="46" height="64" rx="5" fill="#260c14" stroke="#f43f5e" stroke-width="1.5"/>
+        <text x="6" y="14" font-size="11" font-weight="bold" fill="#fb7185">Q♥</text>
+        <text x="14" y="40" font-size="22" fill="#fb7185">♥</text>
+      </g>
+      <path d="M126 126 L126 68 A13 13 0 0 1 152 68 L152 78" fill="none" stroke="#1e1b2e" stroke-width="9" stroke-linecap="round"/>
+      <path d="M126 126 L126 68 A13 13 0 0 1 152 68 L152 78" fill="none" stroke="#e11d48" stroke-width="9" stroke-dasharray="8 8" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Bottom-Right: Cracked Obsidian Bauble, Tarnished Bell & Cursed Gift Box -->
+    <svg class="table-prop" style="bottom: 54px; right: 10px; width: clamp(114px, 14vw, 180px); height: clamp(104px, 13vw, 165px);" viewBox="0 0 170 150">
+      <g transform="translate(88, 56) rotate(16)">
+        <rect x="0" y="0" width="45" height="63" rx="5" fill="#18121e" stroke="#a855f7" stroke-width="1.5"/>
+        <text x="6" y="14" font-size="11" font-weight="bold" fill="#d8b4fe">J♣</text>
+        <text x="15" y="40" font-size="22" fill="#d8b4fe">♣</text>
+      </g>
+      <g transform="translate(46, 86)">
+        <circle cx="0" cy="0" r="18" fill="#334155" stroke="#cbd5e1" stroke-width="1.8"/>
+        <path d="M-8 -12 L2 0 L-6 12" fill="none" stroke="#f43f5e" stroke-width="2"/>
+      </g>
+      <g transform="translate(76, 108)">
+        <rect x="-5" y="-23" width="10" height="6" rx="1.5" fill="#94a3b8"/>
+        <circle cx="0" cy="0" r="19" fill="#4c0519" stroke="#fb7185" stroke-width="1.5"/>
+        <path d="M-17 0 Q0 10 17 0" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+      </g>
+    </svg>
+
+    <!-- Mid-Left & Mid-Right Tabletop Spectral String Lights & Runes -->
+    <svg class="table-prop hidden lg:block" style="top: 46%; left: 18px; width: 115px; height: 115px;" viewBox="0 0 110 110">
+      <path d="M10 12 Q55 36 96 18" fill="none" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6"/>
+      <circle cx="26" cy="21" r="4" fill="#fb7185" class="holo-twinkle"/>
+      <circle cx="56" cy="27" r="4.5" fill="#c084fc" class="holo-twinkle-alt"/>
+      <circle cx="84" cy="22" r="4" fill="#38bdf8" class="holo-twinkle"/>
+      <text x="24" y="68" font-size="18" fill="#fb7185" opacity="0.5">🕯</text>
+      <text x="64" y="86" font-size="16" fill="#c084fc" opacity="0.5">♠</text>
+    </svg>
+
+    <svg class="table-prop hidden lg:block" style="top: 46%; right: 18px; width: 115px; height: 115px;" viewBox="0 0 110 110">
+      <path d="M14 18 Q55 36 100 12" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6"/>
+      <circle cx="26" cy="22" r="4" fill="#c084fc" class="holo-twinkle"/>
+      <circle cx="56" cy="27" r="4.5" fill="#fb7185" class="holo-twinkle-alt"/>
+      <circle cx="84" cy="21" r="4" fill="#94a3b8" class="holo-twinkle"/>
+      <text x="68" y="68" font-size="18" fill="#e2e8f0" opacity="0.5">⏳</text>
+      <text x="28" y="86" font-size="16" fill="#fb7185" opacity="0.5">♥</text>
+    </svg>
+  </div>
+
+  <!-- Spectral Ash & Crimson Sparks Canvas -->
+  <canvas id="magic-canvas"></canvas>
+
+  <!-- Top Control Bar -->
+  <header class="relative z-[500] pointer-events-auto flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 md:px-8 bg-stone-950/80 backdrop-blur-md border-b border-rose-500/25">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-sm shadow-inner">
+        🕯
+      </span>
+      <div>
+        <h1 class="text-sm md:text-base font-bold tracking-wider text-rose-200">第二篇｜地獄禮物</h1>
+        <p class="hidden sm:block text-[11px] text-stone-400">平放式 3D 暗影投射立體魔法書（圖文雙重全息投影）</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Auto Storyteller Toggle -->
+      <button id="toggle-autoplay-btn" type="button"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 transition cursor-pointer"
+        title="開啟或暫停自動翻頁說書模式">
+        <span id="autoplay-icon">▶</span>
+        <span id="autoplay-label">自動播放</span>
+      </button>
+
+      <!-- Viewing Angle Toggle -->
+      <button id="toggle-angle-btn" type="button"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-400/40 transition cursor-pointer"
+        title="切換斜角光影投影視角與閱讀視角">
+        <span>🎥</span>
+        <span id="angle-label">斜角立體投影視角</span>
+      </button>
+
+      <!-- Gift-Exchange Game Cue Toggle -->
+      <button id="toggle-cues-btn" type="button"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 transition cursor-pointer"
+        title="切換「左、右、對面」交換禮物指令提示">
+        <span id="cue-dot" class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+        <span>遊戲提示：<strong id="cue-status">開啟</strong></span>
+      </button>
+
+      <!-- Game Rules & Dual-Circle Diagram Button -->
+      <button id="open-rules-btn" type="button"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-rose-500/35 to-purple-500/35 hover:from-rose-500/50 hover:to-purple-500/50 text-rose-100 border border-rose-400/65 shadow-sm shadow-rose-500/25 transition cursor-pointer"
+        title="查看雙圈面對面遊戲規則與站位示意圖">
+        <span>📜</span>
+        <span>遊戲規則＆陣型圖</span>
+      </button>
+
+      <!-- Sound Toggle -->
+      <button id="toggle-sound-btn" type="button"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-800/85 hover:bg-stone-700/85 text-stone-200 border border-stone-600/50 transition cursor-pointer"
+        title="開啟或關閉詭譎八音盒與翻紙音效">
+        <span id="sound-icon">🔊</span>
+        <span class="hidden sm:inline" id="sound-label">音效開啟</span>
+      </button>
+
+      <!-- Fullscreen Toggle -->
+      <button id="fullscreen-btn" type="button"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-stone-800/85 hover:bg-stone-700/85 text-stone-200 border border-stone-600/50 transition cursor-pointer"
+        title="全螢幕投影模式">
+        <span id="fullscreen-icon">⛶</span>
+        <span id="fullscreen-label">全螢幕</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Minimal Floating HUD Shown Only in Fullscreen Mode -->
+  <div class="fullscreen-hud fixed inset-0 z-40 pointer-events-none" aria-hidden="true">
+    <button id="exit-fullscreen-hud-btn" type="button"
+      class="fixed top-3 right-3 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-stone-950/85 hover:bg-stone-900 text-rose-200 border border-rose-400/50 shadow-lg backdrop-blur-md transition cursor-pointer">
+      <span>✕</span>
+      <span>退出全螢幕</span>
+    </button>
+
+    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2.5 px-3 py-1 rounded-full bg-stone-950/80 border border-rose-400/35 backdrop-blur-md shadow-lg">
+      <button id="hud-prev-btn" type="button"
+        class="px-2.5 py-1 rounded-full text-xs font-bold text-rose-200 hover:bg-rose-500/25 disabled:opacity-35 transition cursor-pointer">
+        ◀ 上一頁
+      </button>
+      <span id="hud-page-label" class="text-[11px] font-bold text-rose-100/90 px-1.5">封面</span>
+      <button id="hud-next-btn" type="button"
+        class="px-2.5 py-1 rounded-full text-xs font-bold text-rose-200 hover:bg-rose-500/25 disabled:opacity-35 transition cursor-pointer">
+        下一頁 ▶
+      </button>
+    </div>
+  </div>
+
+  <!-- Subtle Floating Notification Banner -->
+  <div id="toast-banner"
+    class="fixed top-14 left-1/2 -translate-x-1/2 z-[600] px-4 py-1.5 rounded-full bg-stone-900/90 border border-amber-400/50 text-amber-200 text-xs font-semibold shadow-lg pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
+  </div>
+
+  <!-- Center 3D Flat Book & Vertical Hologram Stage -->
+  <main class="stage-viewport" id="stage-viewport">
+    <div class="camera-rig" id="camera-rig">
+      <div class="book-body is-closed-front" id="book-body">
+        <!-- Thick Hardcover & Page Stack Base -->
+        <div class="book-base-block"></div>
+        <div class="page-stack-left"></div>
+        <div class="page-stack-right"></div>
+        <div class="book-spine-gutter"></div>
+
+        <!-- 3D Shadow-Magic Circle Anchored Flat on the Open Book -->
+        <div class="hologram-anchor" id="hologram-anchor">
+          <div class="magic-circle-base">
+            <div class="magic-circle-inner"></div>
+            <svg viewBox="0 0 350 350" class="w-full h-full opacity-75">
+              <text x="175" y="20" text-anchor="middle" font-size="13" fill="#fda4af">🕯</text>
+              <text x="175" y="340" text-anchor="middle" font-size="13" fill="#c084fc">⏳</text>
+              <text x="16" y="180" text-anchor="middle" font-size="13" fill="#fb7185">♠</text>
+              <text x="334" y="180" text-anchor="middle" font-size="13" fill="#38bdf8">♣</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Book Leaves injected dynamically via JS -->
+      </div>
+    </div>
+
+    <!-- Upright Holographic Projection Overlay (Unclipped Illustration + Full-View Text Plaque) -->
+    <div class="projection-stage-overlay" id="projection-stage">
+      <div class="volumetric-beam"></div>
+      <div class="hologram-scene-card" id="hologram-scene-card" title="點擊立體幻象可釋放暗影星塵！">
+        <!-- Dynamic 3D Spectral Scene SVG injected here -->
+      </div>
+      <div class="hologram-story-projection" id="hologram-story-projection">
+        <!-- Dynamic Projected Luminous Story Text injected here -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Chapter Navigation Bar -->
+  <footer class="relative z-[500] pointer-events-auto flex flex-col items-center gap-1.5 px-4 py-2.5 bg-stone-950/80 backdrop-blur-md border-t border-rose-500/25">
+    <div class="flex items-center justify-center gap-3 md:gap-5 w-full max-w-3xl">
+      <button id="prev-btn" type="button"
+        class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-rose-500/20 hover:bg-rose-500/35 disabled:opacity-35 disabled:pointer-events-none text-rose-200 border border-rose-400/40 transition cursor-pointer">
+        <span>◀</span>
+        <span>上一頁</span>
+      </button>
+
+      <div id="chapter-pills" class="flex items-center gap-1.5 overflow-x-auto py-1 px-1"></div>
+
+      <button id="next-btn" type="button"
+        class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-gradient-to-r from-rose-600 to-purple-600 hover:from-rose-500 hover:to-purple-500 disabled:opacity-35 disabled:pointer-events-none text-white shadow-md shadow-rose-500/30 transition cursor-pointer">
+        <span>下一頁</span>
+        <span>▶</span>
+      </button>
+    </div>
+    <p class="text-[11px] text-stone-400 tracking-wide text-center">
+      點擊平放的暗影魔法書開啟圖文投射 ・ 點擊懸浮幻象可施放星塵 ・
+      <button type="button" id="footer-rules-link" class="underline decoration-rose-400/70 text-rose-300 hover:text-rose-200 font-bold cursor-pointer">📜 規則＆陣型</button> ・
+      聽到
+      <span class="text-rose-400 font-bold">← 「左」</span>、
+      <span class="text-emerald-400 font-bold">「右」 →</span>、
+      <span class="text-purple-300 font-bold">⇄ 「對面」</span> 時傳遞手中禮物！
+    </p>
+  </footer>
+
+  <!-- Game Rules & Concentric Dual-Circle Face-to-Face Diagram Modal (Outside 3D Transform Context) -->
+  <div id="rules-modal" class="rules-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+    <div class="rules-modal-card p-4 sm:p-6 text-stone-100">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-rose-500/30">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-base">
+            📜
+          </span>
+          <div>
+            <h2 id="rules-modal-title" class="text-base sm:text-lg font-black tracking-wider text-rose-200">
+              雙圈面對面 ・ 20人交換禮物遊戲規則與站位示意圖
+            </h2>
+            <p class="text-[11px] sm:text-xs text-stone-400">
+              總共 20 人：內圈 10 人面朝外 ⇄ 外圈 10 人面朝內，一對一面對面站立，依「自己面向的方向」傳遞禮物
+            </p>
+          </div>
+        </div>
+        <button id="close-rules-btn" type="button"
+          class="w-8 h-8 rounded-full flex items-center justify-center bg-stone-800/90 hover:bg-rose-500/30 text-stone-200 border border-stone-600/60 transition cursor-pointer"
+          aria-label="關閉遊戲規則視窗">
+          ✕
+        </button>
+      </div>
+
+      <!-- Two-Column Responsive Layout: Left = Rules, Right = Interactive Dual-Circle Diagram -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <!-- Left Column: Step-by-Step Rules -->
+        <div class="lg:col-span-5 flex flex-col gap-3 text-xs sm:text-sm leading-relaxed">
+          <div class="p-3.5 rounded-2xl bg-stone-900/85 border border-rose-400/35">
+            <div class="flex items-center gap-2 font-bold text-rose-300 mb-1">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-500 text-white text-xs">1</span>
+              <span>20人雙圓面對面站位（內圈 10 人 ＋ 外圈 10 人）</span>
+            </div>
+            <p class="text-stone-300 text-xs sm:text-[13px]">
+              全體 20 位玩家平均分成兩圈：由 <strong class="text-amber-300">10 人圍成「內圈」（面朝外）</strong>，另外 <strong class="text-sky-300">10 人圍成「外圈」（面朝內）</strong>，讓內圈 1～10 號與外圈 1～10 號<strong>一對一面對面站立</strong>，每人手中先拿一份禮物（共 20 份）。
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-stone-900/85 border border-purple-400/35">
+            <div class="flex items-center gap-2 font-bold text-purple-300 mb-1.5">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-purple-600 text-white text-xs">2</span>
+              <span>聽故事指令傳遞（以自己面向為準）</span>
+            </div>
+            <ul class="space-y-1.5 text-xs sm:text-[13px] text-stone-300">
+              <li class="flex items-start gap-2">
+                <span class="cue-badge cue-left shrink-0 text-[11px]">←「左」</span>
+                <span>把手上禮物傳給<strong class="text-rose-300">自己左手邊</strong>的同圈鄰居。</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="cue-badge cue-right shrink-0 text-[11px]">「右」→</span>
+                <span>把手上禮物傳給<strong class="text-emerald-300">自己右手邊</strong>的同圈鄰居。</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="cue-badge cue-across shrink-0 text-[11px]">⇄「對面」</span>
+                <span>與正前方<strong class="text-purple-300">面對面</strong>的另一圈玩家<strong>互相交換</strong>禮物！</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-stone-900/85 border border-amber-400/35">
+            <div class="flex items-center gap-2 font-bold text-amber-300 mb-1">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-stone-950 text-xs">3</span>
+              <span>兩圈反向流動秘訣＆開獎</span>
+            </div>
+            <p class="text-stone-300 text-xs sm:text-[13px]">
+              因為內圈朝外、外圈朝內，從俯視角度看兩圈「左／右」的順逆時針方向正好相反，只需專注在<strong class="text-amber-200">「自己的左手或右手」</strong>即可！故事結束完成最後一次傳遞後，留在手上的就是你的命定禮物。
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Top-Down Concentric Circle Formation Diagram -->
+        <div class="lg:col-span-7 flex flex-col items-center p-3.5 rounded-2xl bg-stone-950/95 border border-rose-400/35">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span id="diagram-count-title" class="text-xs font-bold text-rose-200">俯視站位示意圖（總共20人：內圈10人 ⇄ 外圈10人）</span>
+              <button type="button" id="toggle-pair-count-btn"
+                class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 border border-rose-400/50 transition cursor-pointer">
+                切換為 10人局（內5＋外5）
+              </button>
+            </div>
+            <span id="diagram-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-800 text-amber-200 border border-amber-400/40">
+              初始站位：內圈10人朝外 ⇄ 外圈10人朝內
+            </span>
+          </div>
+
+          <!-- Spacious Top-Down Dual-Circle Schematic SVG (viewBox 580x580 for 20 players) -->
+          <div class="w-full max-w-[440px] aspect-square">
+            <svg id="formation-svg" viewBox="0 0 580 580" class="w-full h-full drop-shadow-[0_0_24px_rgba(244,63,94,0.24)]" xmlns="http://www.w3.org/2000/svg">
+              <!-- Guide Rings -->
+              <circle cx="290" cy="290" r="222" fill="rgba(56, 189, 248, 0.04)" stroke="rgba(125, 211, 252, 0.35)" stroke-width="1.6" stroke-dasharray="6 6"/>
+              <circle cx="290" cy="290" r="112" fill="rgba(251, 191, 36, 0.06)" stroke="rgba(253, 224, 71, 0.45)" stroke-width="1.6" stroke-dasharray="5 5"/>
+
+              <!-- Center Legend -->
+              <circle cx="290" cy="290" r="46" fill="rgba(24, 12, 22, 0.94)" stroke="rgba(244, 63, 94, 0.45)" stroke-width="1.3"/>
+              <text x="290" y="281" text-anchor="middle" font-size="11" font-weight="bold" fill="#fde047">內圈10人（朝外）</text>
+              <text x="290" y="295" text-anchor="middle" font-size="10" fill="#e9d5ff">⇅ 面對面站立</text>
+              <text x="290" y="309" text-anchor="middle" font-size="11" font-weight="bold" fill="#7dd3fc">外圈10人（朝內）</text>
+
+              <!-- Dynamic Pairing Lines, Sight Cones, Pass Arrows & 20 Player Nodes injected via JS -->
+              <g id="diagram-dynamic-layer"></g>
+            </svg>
+          </div>
+
+          <!-- Interactive Pass Simulation Controls -->
+          <div class="w-full flex flex-wrap items-center justify-center gap-2 mt-2 pt-2.5 border-t border-stone-800">
+            <button type="button" data-sim-action="left"
+              class="sim-pass-btn px-3 py-1.5 rounded-full text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white border border-rose-300/60 shadow transition cursor-pointer">
+              ← 模擬「左」傳
+            </button>
+            <button type="button" data-sim-action="right"
+              class="sim-pass-btn px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-300/60 shadow transition cursor-pointer">
+              模擬「右」→ 傳
+            </button>
+            <button type="button" data-sim-action="across"
+              class="sim-pass-btn px-3 py-1.5 rounded-full text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white border border-purple-300/60 shadow transition cursor-pointer">
+              ⇄ 模擬「對面」交換
+            </button>
+            <button type="button" data-sim-action="reset"
+              class="sim-pass-btn px-2.5 py-1.5 rounded-full text-xs font-semibold bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-600 transition cursor-pointer">
+              ↺ 重置初始位置
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. STORY SPREADS & ANIMATED HOLOGRAPHIC DARK-SHADOW SCENES
+     * =========================================================================
+     */
+    const SPREADS = [
+      {
+        id: 'spread-1',
+        label: '1-2',
+        beamPrimary: '#f43f5e',
+        beamSecondary: '#a855f7',
+        beamGlow: 'rgba(244, 63, 94, 0.48)',
+        leftPage: {
+          pageNum: 1,
+          chapter: '第一幕｜午夜十二點的敲門聲',
+          paragraphs: [
+            '午夜十二點，愛麗絲被一陣敲門聲吵醒。',
+            '她看向「左」邊的窗戶，卻發現玻璃上有一張慘白的臉。當她再次看過去，那張臉竟然出現在房間的「右」邊。'
+          ]
+        },
+        rightPage: {
+          pageNum: 2,
+          chapter: '第一幕｜紅眼白兔的催促',
+          paragraphs: [
+            '突然，一隻眼睛通紅的白兔站在她的「對面」。',
+            '「妳遲到了……所有人都在等妳。」'
+          ]
+        },
+        hologramSVG: `
+          <svg viewBox="-14 -16 448 296" preserveAspectRatio="xMidYMid meet" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left Midnight Window -->
+            <g transform="translate(28, 48)">
+              <rect x="0" y="0" width="84" height="128" rx="8" fill="rgba(15, 23, 42, 0.72)" stroke="#94a3b8" stroke-width="2.4"/>
+              <line x1="42" y1="0" x2="42" y2="128" stroke="#94a3b8" stroke-width="2"/>
+              <line x1="0" y1="64" x2="84" y2="64" stroke="#94a3b8" stroke-width="2"/>
+            </g>
+
+            <!-- Right Midnight Window -->
+            <g transform="translate(308, 48)">
+              <rect x="0" y="0" width="84" height="128" rx="8" fill="rgba(15, 23, 42, 0.72)" stroke="#94a3b8" stroke-width="2.4"/>
+              <line x1="42" y1="0" x2="42" y2="128" stroke="#94a3b8" stroke-width="2"/>
+              <line x1="0" y1="64" x2="84" y2="64" stroke="#94a3b8" stroke-width="2"/>
+            </g>
+
+            <!-- Pale Ghostly Face Shifting From Left Window to Right Window -->
+            <g class="holo-ghost-shift" transform="translate(70, 96)">
+              <ellipse cx="0" cy="0" rx="22" ry="28" fill="rgba(241, 245, 249, 0.88)" stroke="#fda4af" stroke-width="1.5"/>
+              <circle cx="-8" cy="-5" r="3.5" fill="#090612"/>
+              <circle cx="8" cy="-5" r="3.5" fill="#090612"/>
+              <ellipse cx="0" cy="11" rx="4.5" ry="7" fill="#090612"/>
+            </g>
+
+            <!-- Center Red-Eyed White Rabbit Standing Opposite Alice -->
+            <g transform="translate(210, 126)" class="holo-twitch">
+              <ellipse cx="-12" cy="-56" rx="6" ry="24" transform="rotate(-10 -12 -56)" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+              <ellipse cx="12" cy="-56" rx="6" ry="24" transform="rotate(10 12 -56)" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+              <circle cx="0" cy="-22" r="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+              <!-- Glowing Crimson Eyes -->
+              <circle cx="-8" cy="-24" r="4.2" fill="#ef4444" class="holo-pulse-glow"/>
+              <circle cx="8" cy="-24" r="4.2" fill="#ef4444" class="holo-pulse-glow"/>
+              <polygon points="-3,-15 3,-15 0,-11" fill="#fb7185"/>
+              <path d="M-24 44 L-16 0 L16 0 L24 44 Z" fill="#1e1b2e" stroke="#f43f5e" stroke-width="2"/>
+              <polygon points="-10,2 10,2 0,14" fill="#e11d48"/>
+              <!-- Cracked Pocket Watch -->
+              <g class="holo-swing" transform="translate(28, 12)">
+                <line x1="0" y1="0" x2="0" y2="14" stroke="#cbd5e1" stroke-width="1.8"/>
+                <circle cx="0" cy="24" r="12" fill="#090612" stroke="#f43f5e" stroke-width="2"/>
+                <line x1="0" y1="24" x2="0" y2="16" stroke="#fda4af" stroke-width="1.8"/>
+                <line x1="0" y1="24" x2="7" y2="24" stroke="#e2e8f0" stroke-width="1.5"/>
+              </g>
+            </g>
+
+            <text x="210" y="222" text-anchor="middle" font-size="13" font-weight="bold" fill="#fda4af" letter-spacing="2" class="holo-twinkle">
+              「妳遲到了……所有人都在等妳。」
+            </text>
+          </svg>
+        `
+      },
+      {
+        id: 'spread-2',
+        label: '3-4',
+        beamPrimary: '#a855f7',
+        beamSecondary: '#f43f5e',
+        beamGlow: 'rgba(168, 85, 247, 0.48)',
+        leftPage: {
+          pageNum: 3,
+          chapter: '第二幕｜墜入漆黑的兔子洞',
+          paragraphs: [
+            '白兔往「左」邊跑去，愛麗絲跟著牠進入兔子洞。洞裡沒有燈光，只有「左」邊傳來哭聲，「左」邊傳來笑聲，而「右」邊傳來一陣奇怪的呼吸聲。'
+          ]
+        },
+        rightPage: {
+          pageNum: 4,
+          chapter: '第二幕｜無法回頭的深淵',
+          paragraphs: [
+            '她不敢停下腳步，只能繼續往前。'
+          ]
+        },
+        hologramSVG: `
+          <svg viewBox="-14 -16 448 296" preserveAspectRatio="xMidYMid meet" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <!-- Dark Abyss Spiral Vortex -->
+            <ellipse cx="210" cy="134" rx="184" ry="94" fill="none" stroke="#9333ea" stroke-width="2.2" stroke-dasharray="12 8" opacity="0.8" class="holo-spin-cw"/>
+            <ellipse cx="210" cy="134" rx="134" ry="68" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="8 8" opacity="0.85" class="holo-spin-ccw"/>
+            <ellipse cx="210" cy="134" rx="84" ry="42" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 6" opacity="0.7" class="holo-spin-cw"/>
+
+            <!-- Left Side: Weeping Mask & Cackling Mask -->
+            <g class="holo-float-slow" transform="translate(76, 86)">
+              <ellipse cx="0" cy="0" rx="22" ry="28" fill="#1e1b2e" stroke="#38bdf8" stroke-width="2"/>
+              <path d="M-11 -6 Q-6 -2 -2 -6 M2 -6 Q6 -2 11 -6" fill="none" stroke="#7dd3fc" stroke-width="2"/>
+              <path d="M-8 14 Q0 6 8 14" fill="none" stroke="#7dd3fc" stroke-width="2.2"/>
+              <circle cx="-7" cy="2" r="2.5" fill="#38bdf8" class="holo-twinkle"/>
+              <circle cx="7" cy="2" r="2.5" fill="#38bdf8" class="holo-twinkle-alt"/>
+            </g>
+
+            <g class="holo-float-alt" transform="translate(92, 174)">
+              <ellipse cx="0" cy="0" rx="22" ry="28" fill="#260c14" stroke="#fb7185" stroke-width="2"/>
+              <path d="M-11 -8 L-3 -4 M11 -8 L3 -4" stroke="#fda4af" stroke-width="2.2"/>
+              <path d="M-13 6 Q0 24 13 6 Z" fill="#fda4af"/>
+            </g>
+
+            <!-- Center Falling Silhouette -->
+            <g transform="translate(210, 128)" class="holo-hop">
+              <circle cx="0" cy="-16" r="11" fill="#f8fafc" stroke="#c084fc" stroke-width="1.8"/>
+              <path d="M-18 22 L-8 -4 L8 -4 L18 22 Z" fill="rgba(192, 132, 252, 0.45)" stroke="#e9d5ff" stroke-width="1.8"/>
+            </g>
+
+            <!-- Right Side: Eerie Breathing Sound Waves -->
+            <g transform="translate(332, 134)">
+              <path d="M-18 -24 Q4 0 -18 24" fill="none" stroke="#f43f5e" stroke-width="2.5" class="holo-pulse-glow"/>
+              <path d="M-4 -36 Q24 0 -4 36" fill="none" stroke="#fb7185" stroke-width="2.2" class="holo-twinkle"/>
+              <path d="M12 -48 Q46 0 12 48" fill="none" stroke="#fda4af" stroke-width="1.8" stroke-dasharray="5 5" class="holo-twinkle-alt"/>
+              <text x="12" y="64" text-anchor="middle" font-size="11" fill="#fda4af">呼……吸……</text>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'spread-3',
+        label: '5-6',
+        beamPrimary: '#c084fc',
+        beamSecondary: '#f43f5e',
+        beamGlow: 'rgba(192, 132, 252, 0.46)',
+        leftPage: {
+          pageNum: 5,
+          chapter: '第三幕｜無臉人偶的午夜茶會',
+          paragraphs: [
+            '走出洞口後，她看見一張長長的餐桌。瘋帽客坐在她的「對面」，低著頭，不停地攪拌一杯黑色的茶。',
+            '「歡迎參加午夜茶會，妳終於來了。」'
+          ]
+        },
+        rightPage: {
+          pageNum: 6,
+          chapter: '第三幕｜停止轉動的時鐘牆',
+          paragraphs: [
+            '愛麗絲看向「右」邊，發現每張椅子上都坐著沒有臉的人偶。她又看向「右」邊的牆壁，上面掛滿了停止轉動的時鐘。'
+          ]
+        },
+        hologramSVG: `
+          <svg viewBox="-14 -16 448 296" preserveAspectRatio="xMidYMid meet" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left & Center: Dark Mad Hatter Stirring Black Tea -->
+            <g transform="translate(132, 114)">
+              <path d="M-28 0 L-34 -48 L34 -48 L28 0 Z" fill="#18121e" stroke="#c084fc" stroke-width="2"/>
+              <ellipse cx="0" cy="0" rx="50" ry="11" fill="#260c14" stroke="#c084fc" stroke-width="2"/>
+              <rect x="14" y="-34" width="24" height="15" rx="2" fill="#fef2f2" transform="rotate(10 14 -34)"/>
+              <text x="16" y="-23" font-size="9" font-weight="bold" fill="#881337">00:00</text>
+              <!-- Bowed Shadow Head -->
+              <circle cx="0" cy="24" r="18" fill="#090612" stroke="#f43f5e" stroke-width="1.8"/>
+              <!-- Black Teacup with Rising Dark Vapor -->
+              <g transform="translate(0, 66)">
+                <path d="M-20 0 L20 0 L15 24 L-15 24 Z" fill="#090612" stroke="#e9d5ff" stroke-width="2"/>
+                <line x1="4" y1="-14" x2="-4" y2="14" stroke="#cbd5e1" stroke-width="2.5" class="holo-swing"/>
+                <path d="M-6 -6 Q-12 -20 -4 -30" fill="none" stroke="#c084fc" stroke-width="2" class="holo-steam"/>
+              </g>
+            </g>
+
+            <!-- Right: Faceless Mannequin Seated on Chair -->
+            <g transform="translate(274, 146)">
+              <rect x="-18" y="-34" width="36" height="44" rx="4" fill="none" stroke="#94a3b8" stroke-width="2"/>
+              <ellipse cx="0" cy="-16" rx="14" ry="18" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/>
+              <path d="M-20 42 L-14 6 L14 6 L20 42 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+            </g>
+
+            <!-- Far Right Wall: Stopped Midnight Clocks -->
+            <g transform="translate(362, 76)">
+              <circle cx="0" cy="0" r="24" fill="#090612" stroke="#f43f5e" stroke-width="2.2"/>
+              <line x1="0" y1="0" x2="0" y2="-16" stroke="#fda4af" stroke-width="2"/>
+              <line x1="0" y1="0" x2="10" y2="8" stroke="#cbd5e1" stroke-width="1.8"/>
+            </g>
+            <g transform="translate(368, 148)">
+              <circle cx="0" cy="0" r="20" fill="#090612" stroke="#c084fc" stroke-width="2"/>
+              <line x1="0" y1="0" x2="-12" y2="-8" stroke="#e9d5ff" stroke-width="2"/>
+              <line x1="0" y1="0" x2="0" y2="13" stroke="#cbd5e1" stroke-width="1.8"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'spread-4',
+        label: '7-8',
+        beamPrimary: '#f43f5e',
+        beamSecondary: '#fb7185',
+        beamGlow: 'rgba(244, 63, 94, 0.52)',
+        leftPage: {
+          pageNum: 7,
+          chapter: '第四幕｜甦醒的人偶與熄滅的燭火',
+          paragraphs: [
+            '突然，「左」邊的人偶動了一下。',
+            '接著，「右」邊的人偶也慢慢轉過頭來。'
+          ]
+        },
+        rightPage: {
+          pageNum: 8,
+          chapter: '第四幕｜瘋帽客的詭異警告',
+          paragraphs: [
+            '瘋帽客露出詭異的笑容：千萬不要相信坐在妳「對面」的人。',
+            '話音剛落，所有蠟燭瞬間熄滅。'
+          ]
+        },
+        hologramSVG: `
+          <svg viewBox="-14 -16 448 296" preserveAspectRatio="xMidYMid meet" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left Twitching Faceless Mannequin -->
+            <g transform="translate(84, 134)" class="holo-twitch">
+              <ellipse cx="0" cy="-22" rx="16" ry="20" fill="#e2e8f0" stroke="#f43f5e" stroke-width="2"/>
+              <path d="M-24 44 L-16 2 L16 2 L24 44 Z" fill="#1e1b2e" stroke="#94a3b8" stroke-width="2"/>
+              <text x="0" y="-48" text-anchor="middle" font-size="12" fill="#fda4af">喀啦…</text>
+            </g>
+
+            <!-- Center Eerie Grinning Mad Hatter & Snuffed Candles -->
+            <g transform="translate(210, 118)">
+              <ellipse cx="0" cy="-16" rx="34" ry="28" fill="#18121e" stroke="#f43f5e" stroke-width="2.4"/>
+              <circle cx="-12" cy="-22" r="4" fill="#fb7185" class="holo-pulse-glow"/>
+              <circle cx="12" cy="-22" r="4" fill="#fb7185" class="holo-pulse-glow"/>
+              <path d="M-22 -4 Q0 18 22 -4 Q0 6 -22 -4 Z" fill="#ffe4e6"/>
+
+              <!-- Extinguished Candles with Rising Smoke -->
+              <rect x="-46" y="34" width="14" height="38" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1.4"/>
+              <path d="M-39 28 Q-44 14 -36 4" fill="none" stroke="#cbd5e1" stroke-width="2" class="holo-steam"/>
+
+              <rect x="32" y="34" width="14" height="38" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1.4"/>
+              <path d="M39 28 Q44 14 36 4" fill="none" stroke="#cbd5e1" stroke-width="2" class="holo-steam-delay"/>
+            </g>
+
+            <!-- Right Turning Faceless Mannequin -->
+            <g transform="translate(336, 134)" class="holo-twitch">
+              <ellipse cx="0" cy="-22" rx="16" ry="20" fill="#e2e8f0" stroke="#f43f5e" stroke-width="2"/>
+              <path d="M-24 44 L-16 2 L16 2 L24 44 Z" fill="#1e1b2e" stroke="#94a3b8" stroke-width="2"/>
+              <text x="0" y="-48" text-anchor="middle" font-size="12" fill="#fda4af">喀啦…</text>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'spread-5',
+        label: '9-10',
+        beamPrimary: '#9333ea',
+        beamSecondary: '#f43f5e',
+        beamGlow: 'rgba(147, 51, 234, 0.48)',
+        leftPage: {
+          pageNum: 9,
+          chapter: '第五幕｜無盡輪迴的木門走廊',
+          paragraphs: [
+            '愛麗絲立刻往「右」邊逃跑，再往「右」邊轉彎，推開「右」邊的一扇木門，卻發現自己又回到了原本的餐桌。'
+          ]
+        },
+        rightPage: {
+          pageNum: 10,
+          chapter: '第五幕｜消失的瘋帽客',
+          paragraphs: [
+            '這一次，瘋帽客消失了。',
+            '取而代之的，是坐在「左」邊的柴郡貓。牠的嘴角越裂越開，笑著說：「妳知道嗎？這裡從來沒有人成功離開過。」'
+          ]
+        },
+        hologramSVG: `
+          <svg viewBox="-14 -16 448 296" preserveAspectRatio="xMidYMid meet" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left: Wide-Grinning Cheshire Cat -->
+            <g transform="translate(106, 118)" class="holo-float-slow">
+              <polygon points="-32,-24 -20,-52 -8,-28" fill="rgba(168, 85, 247, 0.45)" stroke="#e9d5ff" stroke-width="2"/>
+              <polygon points="32,-24 20,-52 8,-28" fill="rgba(168, 85, 247, 0.45)" stroke="#e9d5ff" stroke-width="2"/>
+              <ellipse cx="0" cy="-8" rx="40" ry="30" fill="rgba(88, 28, 135, 0.55)" stroke="#d8b4fe" stroke-width="2.2"/>
+              <g class="holo-blink">
+                <ellipse cx="-14" cy="-16" rx="7" ry="5.5" fill="#f43f5e"/>
+                <ellipse cx="14" cy="-16" rx="7" ry="5.5" fill="#f43f5e"/>
+              </g>
+              <path d="M-32 -2 Q0 28 32 -2 Q0 12 -32 -2 Z" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6"/>
+              <line x1="-15" y1="2" x2="-15" y2="9" stroke="#4c0519" stroke-width="1.5"/>
+              <line x1="0" y1="4" x2="0" y2="12" stroke="#4c0519" stroke-width="1.5"/>
+              <line x1="15" y1="2" x2="15" y2="9" stroke="#4c0519" stroke-width="1.5"/>
+            </g>
+
+            <!-- Center-Right: Looping Wooden Doors Returning to the Tea Table -->
+            <g transform="translate(274, 116)">
+              <rect x="-46" y="-58" width="66" height="114" rx="5" fill="#291518" stroke="#f43f5e" stroke-width="2.4"/>
+              <circle cx="8" cy="2" r="4" fill="#fde047"/>
+              <rect x="26" y="-44" width="52" height="92" rx="4" fill="#1c0d14" stroke="#c084fc" stroke-width="2"/>
+              <circle cx="66" cy="4" r="3.5" fill="#fde047"/>
+              <!-- Circular Loop Arrow -->
+              <path d="M-64 72 C-20 102 68 102 92 64" fill="none" stroke="#fda4af" stroke-width="2.4" stroke-dasharray="6 5" class="holo-pulse-glow"/>
+              <polygon points="92,64 81,66 89,76" fill="#fda4af"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'spread-6',
+        label: '11-12',
+        beamPrimary: '#38bdf8',
+        beamSecondary: '#a855f7',
+        beamGlow: 'rgba(56, 189, 248, 0.46)',
+        leftPage: {
+          pageNum: 11,
+          chapter: '第六幕｜鏡中倒影的無聲警告',
+          paragraphs: [
+            '愛麗絲轉身，看見「對面」出現一面巨大的鏡子。',
+            '鏡子裡的自己舉起了「左」手，但真正的愛麗絲根本沒有動。'
+          ]
+        },
+        rightPage: {
+          pageNum: 12,
+          chapter: '第六幕｜指向走廊的鏡中人',
+          paragraphs: [
+            '接著，鏡中的愛麗絲伸出「左」手，指向「右」邊的走廊，嘴巴無聲地說著：「快逃。」'
+          ]
+        },
+        hologramSVG: `
+          <svg viewBox="-14 -16 448 296" preserveAspectRatio="xMidYMid meet" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ornate Tall Haunted Mirror -->
+            <g transform="translate(210, 122)">
+              <rect x="-56" y="-88" width="112" height="176" rx="54" fill="rgba(56, 189, 248, 0.16)" stroke="#e2e8f0" stroke-width="3.5"/>
+              <rect x="-48" y="-80" width="96" height="160" rx="46" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+              <!-- Reflection Alice Raising Her Left Arm & Pointing Right -->
+              <circle cx="0" cy="-26" r="15" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.8"/>
+              <path d="M-22 44 L-12 -8 L12 -8 L22 44 Z" fill="rgba(125, 211, 252, 0.55)" stroke="#bae6fd" stroke-width="1.8"/>
+              <!-- Raised Pointing Arm -->
+              <path d="M12 -2 L48 -24" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round" class="holo-pulse-glow"/>
+              <text x="0" y="68" text-anchor="middle" font-size="13" font-weight="bold" fill="#bae6fd" class="holo-twinkle">「快逃。」</text>
+            </g>
+
+            <!-- Right Corridor Arrow -->
+            <g transform="translate(332, 118)" class="holo-float-alt">
+              <polygon points="-24,-12 14,-12 14,-24 38,0 14,24 14,12 -24,12" fill="rgba(244, 63, 94, 0.5)" stroke="#fda4af" stroke-width="2"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'spread-7',
+        label: '13-14',
+        beamPrimary: '#fb7185',
+        beamSecondary: '#9333ea',
+        beamGlow: 'rgba(251, 113, 133, 0.48)',
+        leftPage: {
+          pageNum: 13,
+          chapter: '第七幕｜身後一模一樣的呼喚',
+          paragraphs: [
+            '愛麗絲衝進走廊，「左」邊的門突然打開，「對面」傳來急促的腳步聲。她慌張地跑向「右」邊，卻聽見身後有人叫著自己的名字。'
+          ]
+        },
+        rightPage: {
+          pageNum: 14,
+          chapter: '第七幕｜如影隨形的回音',
+          paragraphs: [
+            '那個聲音，竟然和她一模一樣。'
+          ]
+        },
+        hologramSVG: `
+          <svg viewBox="-14 -16 448 296" preserveAspectRatio="xMidYMid meet" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left Door Swinging Open -->
+            <g transform="translate(66, 122)">
+              <rect x="-26" y="-56" width="52" height="112" rx="4" fill="#090612" stroke="#f43f5e" stroke-width="2.2"/>
+              <polygon points="-26,-56 14,-44 14,44 -26,56" fill="#260c14" stroke="#fda4af" stroke-width="2"/>
+            </g>
+
+            <!-- Shadow Doppelganger Calling Her Name -->
+            <g transform="translate(166, 130)" class="holo-float-slow">
+              <circle cx="0" cy="-22" r="14" fill="rgba(244, 63, 94, 0.4)" stroke="#fda4af" stroke-width="1.8" stroke-dasharray="3 2"/>
+              <path d="M-20 40 L-10 -6 L10 -6 L20 40 Z" fill="rgba(159, 18, 57, 0.38)" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <text x="0" y="-44" text-anchor="middle" font-size="12" font-weight="bold" fill="#fda4af" class="holo-twinkle">「愛麗絲……」</text>
+            </g>
+
+            <!-- Running Alice Fleeing Right -->
+            <g transform="translate(278, 130)" class="holo-hop">
+              <circle cx="0" cy="-22" r="14" fill="#f8fafc" stroke="#e9d5ff" stroke-width="2"/>
+              <path d="M-20 40 L-10 -6 L10 -6 L20 40 Z" fill="rgba(192, 132, 252, 0.65)" stroke="#ffffff" stroke-width="1.8"/>
+            </g>
+
+            <!-- Rapid Footsteps on Floor -->
+            <g fill="#f43f5e">
+              <ellipse cx="148" cy="198" rx="10" ry="4.5" class="holo-step-1"/>
+              <ellipse cx="204" cy="192" rx="10" ry="4.5" class="holo-step-2"/>
+              <ellipse cx="262" cy="198" rx="10" ry="4.5" class="holo-step-3"/>
+              <ellipse cx="320" cy="192" rx="10" ry="4.5" class="holo-step-4"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'spread-8',
+        label: '15-16',
+        beamPrimary: '#e11d48',
+        beamSecondary: '#a855f7',
+        beamGlow: 'rgba(225, 29, 72, 0.52)',
+        leftPage: {
+          pageNum: 15,
+          chapter: '第八幕｜紅心城堡的詛咒禮物',
+          paragraphs: [
+            '她終於來到紅心皇后的城堡，發現王座的「左」邊堆滿了禮物，而「左」邊的牆上寫著一行字：',
+            '每個進入仙境的人，都必須帶走一份禮物。'
+          ]
+        },
+        rightPage: {
+          pageNum: 16,
+          chapter: '第八幕｜不斷傳遞的宿命',
+          paragraphs: [
+            '紅心皇后緩緩從「右」邊的陰影中走出來並說：「選錯禮物的人，就必須永遠留在這裡。」',
+            '愛麗絲害怕地將禮物交給「對面」的人，但那個人又把禮物傳向「右」邊。禮物不斷被傳遞，從「右」邊到「右」邊，又突然回到「左」邊。'
+          ]
+        },
+        hologramSVG: `
+          <svg viewBox="-14 -16 448 296" preserveAspectRatio="xMidYMid meet" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left: Pile of Cursed Gift Boxes -->
+            <g transform="translate(88, 166)" class="holo-float-slow">
+              <rect x="-34" y="-8" width="42" height="34" rx="4" fill="#881337" stroke="#fda4af" stroke-width="2"/>
+              <rect x="-16" y="-8" width="6" height="34" fill="#e2e8f0"/>
+              <rect x="4" y="0" width="36" height="26" rx="4" fill="#4c1d95" stroke="#d8b4fe" stroke-width="2"/>
+              <rect x="19" y="0" width="6" height="26" fill="#fb7185"/>
+              <rect x="-18" y="-36" width="36" height="28" rx="4" fill="#1e1b2e" stroke="#f43f5e" stroke-width="2"/>
+              <rect x="-3" y="-36" width="6" height="28" fill="#f43f5e"/>
+            </g>
+
+            <!-- Center Dark Crimson Heart Throne -->
+            <g transform="translate(210, 122)">
+              <path d="M0 -64 C-38 -102 -88 -56 -52 -4 L0 48 L52 -4 C88 -56 38 -102 0 -64 Z"
+                fill="rgba(136, 19, 55, 0.55)" stroke="#fb7185" stroke-width="2.8"/>
+              <rect x="-34" y="34" width="68" height="46" rx="6" fill="#260c14" stroke="#f43f5e" stroke-width="2"/>
+            </g>
+
+            <!-- Right: Queen of Hearts Emerging From Shadow -->
+            <g transform="translate(332, 126)" class="holo-float-alt">
+              <polygon points="-18,-44 -10,-62 0,-46 10,-62 18,-44" fill="#fb7185" stroke="#ffe4e6" stroke-width="1.5"/>
+              <circle cx="0" cy="-26" r="15" fill="#f8fafc" stroke="#f43f5e" stroke-width="2"/>
+              <path d="M-26 48 L-14 -8 L14 -8 L26 48 Z" fill="#4c0519" stroke="#fb7185" stroke-width="2.2"/>
+              <text x="0" y="18" text-anchor="middle" font-size="14" fill="#fda4af">♥</text>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'spread-9',
+        label: '17-18',
+        beamPrimary: '#f43f5e',
+        beamSecondary: '#c084fc',
+        beamGlow: 'rgba(244, 63, 94, 0.56)',
+        leftPage: {
+          pageNum: 17,
+          chapter: '第九幕｜「找到你了。」',
+          paragraphs: [
+            '就在午夜鐘聲再次響起時，所有人停止了動作。柴郡貓出現在「對面」，輕聲地說：「找到你了。」',
+            '愛麗絲猛然睜開眼睛，發現自己已經回到了房間。原來，只是一場夢。'
+          ]
+        },
+        rightPage: {
+          pageNum: 18,
+          chapter: '終章｜仙境選中了你',
+          paragraphs: [
+            '可是，她的床邊多出了一份從未見過的禮物，上面貼著一張紙條：「恭喜你成功離開仙境。」',
+            '不過……你確定現在坐在你「左」邊的人，真的還是原本的那個人嗎？',
+            '（主持人停頓三秒，環顧全場。）',
+            '別急著看，把你手上的禮物傳給「右」邊的人。',
+            '（再次停頓三秒。）',
+            '「遊戲結束。今晚，仙境選中了你。」'
+          ]
+        },
+        hologramSVG: `
+          <svg viewBox="-14 -16 448 296" preserveAspectRatio="xMidYMid meet" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <!-- Chiming Midnight Bells -->
+            <g transform="translate(88, 44)" class="holo-bell">
+              <path d="M-15 22 C-15 2 15 2 15 22 L20 30 L-20 30 Z" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1.5"/>
+              <circle cx="0" cy="32" r="4.5" fill="#e2e8f0"/>
+            </g>
+            <g transform="translate(332, 44)" class="holo-bell">
+              <path d="M-15 22 C-15 2 15 2 15 22 L20 30 L-20 30 Z" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1.5"/>
+              <circle cx="0" cy="32" r="4.5" fill="#e2e8f0"/>
+            </g>
+
+            <!-- Blood-Moon Midnight Clock & Cheshire Cat Grin -->
+            <g transform="translate(210, 98)">
+              <circle cx="0" cy="0" r="68" fill="rgba(24, 12, 22, 0.78)" stroke="#f43f5e" stroke-width="3.5" class="holo-pulse-glow"/>
+              <circle cx="0" cy="0" r="58" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="5 5" class="holo-spin-cw"/>
+              <text x="-10" y="-42" font-size="13" font-weight="bold" fill="#fda4af">XII</text>
+              <line x1="0" y1="6" x2="0" y2="-40" stroke="#ffe4e6" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="0" y1="6" x2="0" y2="-30" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round"/>
+              <!-- Cheshire Smile Inside Clock -->
+              <path d="M-30 16 Q0 42 30 16 Q0 28 -30 16 Z" fill="#fff1f2" stroke="#fb7185" stroke-width="1.5"/>
+            </g>
+
+            <!-- Bedside Cursed Gift Box with Note -->
+            <g transform="translate(210, 198)" class="holo-float-slow">
+              <rect x="-28" y="-18" width="56" height="36" rx="5" fill="#4c0519" stroke="#fda4af" stroke-width="2.2"/>
+              <rect x="-4" y="-18" width="8" height="36" fill="#e2e8f0"/>
+              <rect x="-28" y="-3" width="56" height="6" fill="#e2e8f0"/>
+            </g>
+
+            <text x="210" y="236" text-anchor="middle" font-size="15" font-weight="bold" fill="#fda4af" letter-spacing="2" class="holo-twinkle">
+              「找到你了。今晚，仙境選中了你。」
+            </text>
+          </svg>
+        `
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. WEB AUDIO SOUND ENGINE (EERIE MUSIC BOX + PAPER FLIP + CHIMES)
+     * =========================================================================
+     */
+    const SoundEngine = {
+      enabled: true,
+      ctx: null,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      playPageTurn(stepIndex) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+
+          // Whispering parchment turn
+          const bufferSize = Math.floor(this.ctx.sampleRate * 0.24);
+          const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+          }
+
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = noiseBuffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(620, now);
+          filter.frequency.exponentialRampToValueAtTime(1350, now + 0.22);
+          filter.Q.value = 1.6;
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.14, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start(now);
+
+          // Minor-key eerie music-box note
+          const minorScale = [440.0, 466.16, 523.25, 587.33, 659.25, 698.46, 830.61, 880.0, 932.33, 1046.5];
+          const freq = minorScale[stepIndex % minorScale.length];
+
+          const osc = this.ctx.createOscillator();
+          const noteGain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + 0.05);
+
+          noteGain.gain.setValueAtTime(0.001, now + 0.05);
+          noteGain.gain.linearRampToValueAtTime(0.08, now + 0.09);
+          noteGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.8);
+
+          osc.connect(noteGain);
+          noteGain.connect(this.ctx.destination);
+          osc.start(now + 0.05);
+          osc.stop(now + 0.82);
+        } catch (e) {
+          // Ignore audio errors when browser blocks autoplay
+        }
+      },
+
+      playBeamEmerge() {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const eerieShimmer = [659.25, 830.61, 987.77, 1318.51];
+          eerieShimmer.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+
+            gain.gain.setValueAtTime(0.001, now + idx * 0.055);
+            gain.gain.linearRampToValueAtTime(0.036, now + idx * 0.055 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.055 + 0.48);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.055);
+            osc.stop(now + idx * 0.055 + 0.5);
+          });
+        } catch (e) {
+          // Ignore audio errors
+        }
+      },
+
+      playSparkleBurst() {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const chord = [880.0, 1046.5, 1318.51, 1661.22];
+          chord.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+
+            gain.gain.setValueAtTime(0.001, now + idx * 0.045);
+            gain.gain.linearRampToValueAtTime(0.055, now + idx * 0.045 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.045 + 0.55);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.045);
+            osc.stop(now + idx * 0.045 + 0.58);
+          });
+        } catch (e) {
+          // Ignore audio errors
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. 3D BOOK STATE, DIRECTIONAL CUE HIGHLIGHTING & PAGE RENDERING
+     * =========================================================================
+     */
+    const TOTAL_STEPS = SPREADS.length + 1;
+    let currentStep = 0;
+    let gameCuesEnabled = true;
+    let autoPlayTimer = null;
+    let isProjectionShining = false;
+    let leafFlipStartTimer = null;
+    let projectionEmergeTimer = null;
+    const leafElements = [];
+
+    const bookBodyEl = document.getElementById('book-body');
+    const hologramAnchorEl = document.getElementById('hologram-anchor');
+    const projectionStageEl = document.getElementById('projection-stage');
+    const hologramSceneCardEl = document.getElementById('hologram-scene-card');
+    const hologramStoryProjectionEl = document.getElementById('hologram-story-projection');
+    const chapterPillsEl = document.getElementById('chapter-pills');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const hudPrevBtn = document.getElementById('hud-prev-btn');
+    const hudNextBtn = document.getElementById('hud-next-btn');
+    const hudPageLabel = document.getElementById('hud-page-label');
+
+    function isAnyFullscreenActive() {
+      return Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.body.classList.contains('theatre-fullscreen')
+      );
+    }
+
+    function syncProjectionBounds() {
+      const isFull = isAnyFullscreenActive();
+      const headerEl = document.querySelector('header');
+      const headerBottom = !isFull && headerEl ? headerEl.getBoundingClientRect().bottom : 8;
+      const bookRect = bookBodyEl.getBoundingClientRect();
+      const safeTop = Math.max(headerBottom + 6, 10);
+      const bookSpineY = bookRect.top + bookRect.height * 0.48;
+      const availableHeight = Math.max(230, bookSpineY - safeTop);
+
+      projectionStageEl.style.setProperty('--proj-top', `${Math.round(safeTop)}px`);
+      projectionStageEl.style.setProperty('--proj-height', `${Math.round(availableHeight)}px`);
+    }
+
+    function formatStoryParagraphs(paragraphs) {
+      return paragraphs
+        .map((text) => {
+          const highlighted = text
+            .replace(/（主持人停頓三秒，環顧全場。）/g, '<span class="host-cue">（主持人停頓三秒，環顧全場。）</span>')
+            .replace(/（再次停頓三秒。）/g, '<span class="host-cue">（再次停頓三秒。）</span>')
+            .replace(/「左」/g, '<span class="cue-badge cue-left"><span class="cue-arrow">←</span>「左」</span>')
+            .replace(/「右」/g, '<span class="cue-badge cue-right">「右」<span class="cue-arrow">→</span></span>')
+            .replace(/「對面」/g, '<span class="cue-badge cue-across"><span class="cue-arrow">⇄</span>「對面」</span>')
+            .replace(/『對面』/g, '<span class="cue-badge cue-across"><span class="cue-arrow">⇄</span>『對面』</span>');
+          return `<p>${highlighted}</p>`;
+        })
+        .join('');
+    }
+
+    function renderProjectedStoryHTML(spread) {
+      const combinedParagraphs = [
+        ...spread.leftPage.paragraphs,
+        ...spread.rightPage.paragraphs
+      ];
+      return `
+        <div class="relative z-10 flex items-center justify-between gap-2 pb-1 mb-1.5 border-b border-rose-400/35">
+          <span class="text-[11px] md:text-xs font-bold tracking-wider text-rose-300 drop-shadow">
+            🕯 ${spread.leftPage.chapter}
+          </span>
+          <span class="text-[10px] md:text-[11px] font-semibold text-purple-200/90 whitespace-nowrap">
+            P.${spread.leftPage.pageNum} - P.${spread.rightPage.pageNum}
+          </span>
+        </div>
+        <div class="projected-story-text">
+          ${formatStoryParagraphs(combinedParagraphs)}
+        </div>
+      `;
+    }
+
+    function getPageGothicBackdropSVG(pageNum, isLeftPage) {
+      const motifIndex = (pageNum - 1) % 6;
+      const watermarks = [
+        // 0: Midnight Clock
+        `
+          <g transform="translate(165, 190)" opacity="0.16">
+            <circle cx="0" cy="0" r="78" fill="none" stroke="#881337" stroke-width="5"/>
+            <circle cx="0" cy="0" r="64" fill="none" stroke="#581c87" stroke-width="2" stroke-dasharray="6 6"/>
+            <line x1="0" y1="8" x2="0" y2="-52" stroke="#881337" stroke-width="5" stroke-linecap="round"/>
+            <line x1="0" y1="8" x2="26" y2="-28" stroke="#1e1b2e" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        `,
+        // 1: Thorny Rose & Keyhole
+        `
+          <g transform="translate(165, 190)" opacity="0.16">
+            <circle cx="0" cy="-24" r="30" fill="#881337"/>
+            <polygon points="-24,64 -12,-6 12,-6 24,64" fill="#881337"/>
+          </g>
+        `,
+        // 2: Cursed Gift Box
+        `
+          <g transform="translate(165, 195)" opacity="0.16">
+            <rect x="-56" y="-26" width="112" height="84" rx="8" fill="#581c87"/>
+            <rect x="-10" y="-26" width="20" height="84" fill="#881337"/>
+            <rect x="-56" y="8" width="112" height="16" fill="#881337"/>
+          </g>
+        `,
+        // 3: Dripping Candle
+        `
+          <g transform="translate(165, 195)" opacity="0.16">
+            <rect x="-22" y="-34" width="44" height="96" rx="5" fill="#1e1b2e"/>
+            <ellipse cx="0" cy="-58" rx="12" ry="22" fill="#881337"/>
+          </g>
+        `,
+        // 4: Spade & Heart Emblem
+        `
+          <g transform="translate(165, 195)" opacity="0.16">
+            <text x="0" y="28" text-anchor="middle" font-size="130" fill="#881337">♠</text>
+          </g>
+        `,
+        // 5: Crescent Moon & Keys
+        `
+          <g transform="translate(165, 190)" opacity="0.16">
+            <path d="M-24 -70 A72 72 0 1 0 58 46 A56 56 0 1 1 -24 -70 Z" fill="#581c87"/>
+          </g>
+        `
+      ];
+
+      return `
+        <svg viewBox="0 0 330 370" preserveAspectRatio="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          ${watermarks[motifIndex]}
+          <g fill="#881337" opacity="0.28" font-size="11">
+            <text x="36" y="74">${isLeftPage ? '🕯' : '⏳'}</text>
+            <text x="282" y="92">♠</text>
+            <text x="34" y="264">♥</text>
+            <text x="284" y="274">${isLeftPage ? '♣' : '♦'}</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderStoryPageHTML(pageData, isLeftPage) {
+      return `
+        <div class="page-glow-overlay"></div>
+        <div class="page-inner-border">
+          <div class="page-xmas-backdrop" aria-hidden="true">
+            ${getPageGothicBackdropSVG(pageData.pageNum, isLeftPage)}
+          </div>
+          <div class="page-content-layer flex items-center justify-between gap-1 pb-1 border-b border-rose-900/25">
+            <span class="text-[10px] md:text-[11px] font-bold tracking-wider text-rose-950/90 truncate">${pageData.chapter}</span>
+            <span class="text-[11px] text-purple-900/80">🕯</span>
+          </div>
+
+          <!-- Illuminated Shadow-Light Projector Mandala on the Open Book Page -->
+          <div class="page-content-layer flex-1 flex flex-col items-center justify-center my-auto py-0.5">
+            <div class="projector-lens-pulse relative flex items-center justify-center">
+              <svg viewBox="0 0 220 180" class="w-36 h-28 sm:w-44 sm:h-36 md:w-52 md:h-40 drop-shadow-[0_0_12px_rgba(225,29,72,0.42)]">
+                <path d="M12 24 Q12 10 26 10 M194 10 Q208 10 208 24 M12 156 Q12 170 26 170 M194 170 Q208 170 208 156"
+                  fill="none" stroke="#881337" stroke-width="1.6" opacity="0.58"/>
+                <ellipse cx="110" cy="90" rx="94" ry="78" fill="none" stroke="#881337" stroke-width="1.1" stroke-dasharray="3 5" opacity="0.6"/>
+                <circle cx="110" cy="90" r="76" fill="rgba(244, 63, 94, 0.08)" stroke="#9f1239" stroke-width="1.6" stroke-dasharray="6 4"/>
+                <circle cx="110" cy="90" r="60" fill="rgba(168, 85, 247, 0.1)" stroke="#6b21a8" stroke-width="1.4"/>
+                <circle cx="110" cy="90" r="43" fill="rgba(255, 241, 242, 0.6)" stroke="#881337" stroke-width="1.8" stroke-dasharray="3 3"/>
+                <polygon points="110,26 122,78 174,90 122,102 110,154 98,102 46,90 98,78"
+                  fill="rgba(244, 63, 94, 0.22)" stroke="#881337" stroke-width="1.2"/>
+                <text x="110" y="21" text-anchor="middle" font-size="10" font-weight="bold" fill="#581c87">⇄ 對面</text>
+                <text x="40" y="94" text-anchor="middle" font-size="10" font-weight="bold" fill="#9f1239">←左</text>
+                <text x="180" y="94" text-anchor="middle" font-size="10" font-weight="bold" fill="#065f46">右→</text>
+                <text x="110" y="167" text-anchor="middle" font-size="10" fill="#4c0519">♠ ♥ ♣ ♦</text>
+                <circle cx="110" cy="90" r="20" fill="#ffe4e6" stroke="#be123c" stroke-width="2"/>
+                <text x="110" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#881337">🕯</text>
+              </svg>
+            </div>
+            <p class="mt-0.5 text-[10px] md:text-[11px] font-bold tracking-widest text-rose-950/80 text-center">
+              ${isLeftPage ? '✦ 暗影光幕投射陣 ・ 左翼 ✦' : '✦ 暗影光幕投射陣 ・ 右翼 ✦'}
+            </p>
+          </div>
+
+          <div class="page-content-layer flex items-center justify-between pt-1 border-t border-rose-900/20 text-[10px] md:text-[11px] text-rose-950/75 font-semibold">
+            <span>${isLeftPage ? '🕯 地獄禮物' : '點擊書頁翻頁 🎁'}</span>
+            <span>♠ — ${pageData.pageNum} — ♠</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFrontCoverHTML() {
+      return `
+        <div class="relative w-full h-full flex flex-col items-center justify-between p-4 md:p-5 text-center">
+          <div class="w-full flex items-center justify-between text-rose-300/80 text-[10px] tracking-widest">
+            <span>♠ ♥ ♣ ♦</span>
+            <span>DARK WONDERLAND</span>
+            <span>🕯 ⏳ 🕯</span>
+          </div>
+
+          <div class="flex flex-col items-center my-auto">
+            <!-- Ornate Crimson-Silver Midnight Clock & Keyhole Emblem -->
+            <svg viewBox="0 0 140 140" class="w-16 h-16 md:w-20 md:h-20 mb-2 drop-shadow-[0_4px_16px_rgba(244,63,94,0.5)]">
+              <circle cx="70" cy="74" r="50" fill="rgba(244, 63, 94, 0.12)" stroke="#fb7185" stroke-width="2.5"/>
+              <circle cx="70" cy="74" r="42" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4"/>
+              <rect x="63" y="16" width="14" height="9" rx="2" fill="#fb7185"/>
+              <circle cx="70" cy="12" r="6" fill="none" stroke="#fb7185" stroke-width="2"/>
+              <circle cx="70" cy="64" r="11" fill="#ffe4e6" stroke="#be123c" stroke-width="1.8"/>
+              <polygon points="62,96 66,72 74,72 78,96" fill="#ffe4e6" stroke="#be123c" stroke-width="1.8"/>
+            </svg>
+
+            <p class="text-[10px] md:text-[11px] font-bold tracking-[0.22em] text-rose-300/90 mb-1">
+              午夜暗影仙境 ・ 3D 投射立體書
+            </p>
+            <h2 class="text-xl sm:text-2xl md:text-3xl font-black tracking-wider crimson-emboss leading-tight">
+              第二篇｜地獄禮物
+            </h2>
+            <div class="w-20 h-0.5 bg-gradient-to-r from-transparent via-rose-400 to-transparent my-2"></div>
+            <p class="text-xs text-rose-100/85 max-w-[230px] leading-relaxed">
+              午夜十二點，仙境選中了誰？
+            </p>
+          </div>
+
+          <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-500/20 border border-rose-300/60 text-rose-200 text-[11px] font-bold animate-pulse">
+            <span>🕯 點擊翻開暗影魔法書 🕯</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBackCoverHTML() {
+      return `
+        <div class="relative w-full h-full flex flex-col items-center justify-between p-4 md:p-5 text-center">
+          <div class="text-rose-300/80 text-[10px] tracking-[0.25em]">✦ GAME OVER ✦</div>
+
+          <div class="flex flex-col items-center max-w-[240px] my-auto">
+            <div class="text-2xl md:text-3xl text-rose-400 mb-2 drop-shadow">🕯</div>
+            <h3 class="text-lg md:text-xl font-black crimson-emboss mb-1.5">
+              今晚，仙境選中了你
+            </h3>
+            <p class="text-xs text-rose-100/85 leading-relaxed mb-3.5">
+              每個進入仙境的人，都必須帶走一份禮物。
+            </p>
+            <button type="button" id="restart-book-btn"
+              class="px-4 py-1.5 rounded-full bg-gradient-to-r from-rose-500 to-purple-600 hover:from-rose-400 hover:to-purple-500 text-white font-bold text-xs shadow-lg transition cursor-pointer">
+              ↺ 重新翻閱《地獄禮物》
+            </button>
+          </div>
+
+          <div class="text-[10px] text-rose-300/70 tracking-widest">
+            ♠ ♥ 第二篇｜地獄禮物 ♣ ♦
+          </div>
+        </div>
+      `;
+    }
+
+    function buildBookLeaves() {
+      const totalLeaves = SPREADS.length + 1;
+
+      for (let i = 0; i < totalLeaves; i++) {
+        const leaf = document.createElement('div');
+        leaf.className = 'leaf';
+        leaf.dataset.leafIndex = String(i);
+        leaf.style.zIndex = String(30 - i);
+
+        const frontFace = document.createElement('div');
+        frontFace.className = 'page-face page-front';
+
+        const backFace = document.createElement('div');
+        backFace.className = 'page-face page-back';
+
+        if (i === 0) {
+          frontFace.classList.add('antique-cover');
+          frontFace.innerHTML = renderFrontCoverHTML();
+          backFace.innerHTML = renderStoryPageHTML(SPREADS[0].leftPage, true);
+        } else if (i === totalLeaves - 1) {
+          frontFace.innerHTML = renderStoryPageHTML(SPREADS[SPREADS.length - 1].rightPage, false);
+          backFace.classList.add('antique-cover');
+          backFace.innerHTML = renderBackCoverHTML();
+        } else {
+          frontFace.innerHTML = renderStoryPageHTML(SPREADS[i - 1].rightPage, false);
+          backFace.innerHTML = renderStoryPageHTML(SPREADS[i].leftPage, true);
+        }
+
+        leaf.addEventListener('click', (e) => {
+          if (e.target.closest('#restart-book-btn')) return;
+          stopAutoPlay();
+          if (leaf.classList.contains('flipped')) {
+            prevSpread();
+          } else {
+            nextSpread();
+          }
+        });
+
+        leaf.appendChild(frontFace);
+        leaf.appendChild(backFace);
+        bookBodyEl.appendChild(leaf);
+        leafElements.push(leaf);
+      }
+
+      const restartBtn = document.getElementById('restart-book-btn');
+      if (restartBtn) {
+        restartBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          stopAutoPlay();
+          goToStep(0);
+        });
+      }
+    }
+
+    function buildChapterPills() {
+      chapterPillsEl.innerHTML = '';
+      const labels = ['封面', ...SPREADS.map((s) => s.label), '封底'];
+      labels.forEach((lbl, stepIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = lbl;
+        btn.className =
+          'px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer whitespace-nowrap border';
+        btn.addEventListener('click', () => {
+          stopAutoPlay();
+          goToStep(stepIdx);
+        });
+        chapterPillsEl.appendChild(btn);
+      });
+    }
+
+    function updateBookState(previousStep = currentStep) {
+      clearTimeout(leafFlipStartTimer);
+      clearTimeout(projectionEmergeTimer);
+
+      const isStepChanging = previousStep !== currentStep;
+      const hadActiveProjection = previousStep >= 1 && previousStep <= SPREADS.length;
+      const willHaveProjection = currentStep >= 1 && currentStep <= SPREADS.length;
+
+      // 1. Retract existing hologram projection into the book BEFORE turning the page
+      isProjectionShining = false;
+      if (hadActiveProjection || willHaveProjection) {
+        hologramAnchorEl.classList.add('active', 'retracting');
+        projectionStageEl.classList.add('active', 'retracting');
+      } else {
+        hologramAnchorEl.classList.remove('active', 'retracting');
+        projectionStageEl.classList.remove('active', 'retracting');
+      }
+
+      const flipDelay = isStepChanging && hadActiveProjection ? 220 : 0;
+
+      leafFlipStartTimer = setTimeout(() => {
+        bookBodyEl.classList.remove('is-closed-front', 'is-closed-back');
+        if (currentStep === 0) {
+          bookBodyEl.classList.add('is-closed-front');
+        } else if (currentStep === TOTAL_STEPS) {
+          bookBodyEl.classList.add('is-closed-back');
+        }
+
+        leafElements.forEach((leaf, idx) => {
+          const shouldBeFlipped = idx < currentStep;
+          const wasFlipped = leaf.classList.contains('flipped');
+
+          if (shouldBeFlipped !== wasFlipped) {
+            leaf.style.zIndex = '42';
+            if (shouldBeFlipped) {
+              leaf.classList.add('flipped');
+            } else {
+              leaf.classList.remove('flipped');
+            }
+
+            setTimeout(() => {
+              leaf.style.zIndex = idx < currentStep ? String(15 + idx) : String(35 - idx);
+            }, 480);
+          } else {
+            leaf.style.zIndex = shouldBeFlipped ? String(15 + idx) : String(35 - idx);
+          }
+        });
+      }, flipDelay);
+
+      // 2. Shine out new projection AFTER page turn completes
+      const emergeDelay = isStepChanging ? flipDelay + 920 : 0;
+
+      projectionEmergeTimer = setTimeout(() => {
+        if (willHaveProjection) {
+          syncProjectionBounds();
+          const spread = SPREADS[currentStep - 1];
+          document.documentElement.style.setProperty('--beam-primary', spread.beamPrimary);
+          document.documentElement.style.setProperty('--beam-secondary', spread.beamSecondary);
+          document.documentElement.style.setProperty('--beam-glow', spread.beamGlow);
+
+          hologramSceneCardEl.innerHTML = `<div class="hologram-float-wrapper">${spread.hologramSVG}</div>`;
+          hologramStoryProjectionEl.innerHTML = renderProjectedStoryHTML(spread);
+
+          hologramAnchorEl.classList.add('active', 'retracting');
+          projectionStageEl.classList.add('active', 'retracting');
+          void projectionStageEl.offsetWidth;
+          hologramAnchorEl.classList.remove('retracting');
+          projectionStageEl.classList.remove('retracting');
+
+          isProjectionShining = true;
+          if (isStepChanging) {
+            SoundEngine.playBeamEmerge();
+          }
+        } else {
+          hologramAnchorEl.classList.remove('active', 'retracting');
+          projectionStageEl.classList.remove('active', 'retracting');
+          isProjectionShining = false;
+        }
+      }, emergeDelay);
+
+      prevBtn.disabled = currentStep === 0;
+      nextBtn.disabled = currentStep === TOTAL_STEPS;
+      if (hudPrevBtn) hudPrevBtn.disabled = currentStep === 0;
+      if (hudNextBtn) hudNextBtn.disabled = currentStep === TOTAL_STEPS;
+      if (hudPageLabel) {
+        const labels = ['封面', ...SPREADS.map((s) => `第 ${s.label} 頁`), '封底'];
+        hudPageLabel.textContent = labels[currentStep] || '';
+      }
+
+      Array.from(chapterPillsEl.children).forEach((pill, idx) => {
+        if (idx === currentStep) {
+          pill.className =
+            'px-2.5 py-1 rounded-full text-[11px] font-black transition cursor-pointer whitespace-nowrap border bg-rose-500 text-white border-rose-200 shadow-sm shadow-rose-500/50';
+        } else {
+          pill.className =
+            'px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer whitespace-nowrap border bg-stone-900/75 text-stone-300 border-stone-700 hover:border-rose-400/50';
+        }
+      });
+    }
+
+    function goToStep(targetStep) {
+      const clamped = Math.max(0, Math.min(TOTAL_STEPS, targetStep));
+      if (clamped === currentStep) return;
+      const prev = currentStep;
+      currentStep = clamped;
+      SoundEngine.playPageTurn(currentStep);
+      updateBookState(prev);
+    }
+
+    function nextSpread() {
+      if (currentStep < TOTAL_STEPS) {
+        goToStep(currentStep + 1);
+      }
+    }
+
+    function prevSpread() {
+      if (currentStep > 0) {
+        goToStep(currentStep - 1);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. INTERACTIVE HOLOGRAM ASH / SPARKS BURST & PARTICLE CANVAS
+     * =========================================================================
+     */
+    const canvas = document.getElementById('magic-canvas');
+    const ctx = canvas.getContext('2d');
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+
+    const floatingMotes = [];
+    const ascendingDust = [];
+    const burstParticles = [];
+
+    function resizeCanvas() {
+      canvasWidth = canvas.width = window.innerWidth;
+      canvasHeight = canvas.height = window.innerHeight;
+    }
+
+    function initAmbientParticles() {
+      floatingMotes.length = 0;
+      ascendingDust.length = 0;
+
+      const moteCount = Math.min(85, Math.floor(window.innerWidth / 16));
+      for (let i = 0; i < moteCount; i++) {
+        floatingMotes.push({
+          x: Math.random() * canvasWidth,
+          y: Math.random() * canvasHeight,
+          r: 1.1 + Math.random() * 2.4,
+          vy: 0.35 + Math.random() * 0.95,
+          vx: (Math.random() - 0.5) * 0.65,
+          alpha: 0.28 + Math.random() * 0.5,
+          isCrimson: Math.random() > 0.6
+        });
+      }
+
+      for (let i = 0; i < 42; i++) {
+        ascendingDust.push({
+          x: canvasWidth * 0.5 + (Math.random() - 0.5) * 260,
+          y: canvasHeight * (0.25 + Math.random() * 0.45),
+          r: 1.2 + Math.random() * 2.4,
+          vy: -(0.55 + Math.random() * 1.2),
+          vx: (Math.random() - 0.5) * 0.75,
+          life: Math.random()
+        });
+      }
+    }
+
+    function triggerHologramBurst(clientX, clientY) {
+      if (currentStep < 1 || currentStep > SPREADS.length) return;
+      SoundEngine.playSparkleBurst();
+
+      hologramSceneCardEl.classList.remove('burst-pulse');
+      void hologramSceneCardEl.offsetWidth;
+      hologramSceneCardEl.classList.add('burst-pulse');
+
+      const originX = clientX || canvasWidth * 0.5;
+      const originY = clientY || canvasHeight * 0.42;
+      const symbols = ['♠', '♥', '♣', '♦', '🕯', '⏳'];
+      const colors = ['#f43f5e', '#c084fc', '#fb7185', '#38bdf8', '#e2e8f0', '#fda4af'];
+
+      for (let i = 0; i < 24; i++) {
+        const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.3;
+        const speed = 2.2 + Math.random() * 4.5;
+        burstParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          symbol: symbols[i % symbols.length],
+          color: colors[i % colors.length],
+          size: 13 + Math.random() * 10,
+          alpha: 1
+        });
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+      // 1. Drifting Midnight Ash & Crimson Embers
+      for (let i = 0; i < floatingMotes.length; i++) {
+        const s = floatingMotes[i];
+        s.x += s.vx + Math.sin(s.y * 0.012) * 0.3;
+        s.y += s.vy;
+        if (s.y > canvasHeight + 6) {
+          s.y = -6;
+          s.x = Math.random() * canvasWidth;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.isCrimson
+          ? `rgba(244, 63, 94, ${s.alpha})`
+          : `rgba(226, 232, 240, ${s.alpha * 0.8})`;
+        ctx.fill();
+      }
+
+      // 2. Ascending Shadow-Light Dust Rising from Open Book Projection
+      if (isProjectionShining) {
+        const beamColor = getComputedStyle(document.documentElement)
+          .getPropertyValue('--beam-primary')
+          .trim() || '#f43f5e';
+
+        for (let i = 0; i < ascendingDust.length; i++) {
+          const d = ascendingDust[i];
+          d.x += d.vx + Math.sin(d.y * 0.03) * 0.45;
+          d.y += d.vy;
+          d.life += 0.008;
+
+          if (d.life >= 1 || d.y < canvasHeight * 0.14) {
+            d.x = canvasWidth * 0.5 + (Math.random() - 0.5) * 240;
+            d.y = canvasHeight * 0.62;
+            d.life = 0;
+          }
+
+          const opacity = Math.sin(d.life * Math.PI) * 0.85;
+          ctx.save();
+          ctx.globalAlpha = opacity;
+          ctx.fillStyle = beamColor;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = beamColor;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 3. Interactive Burst Particles
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08;
+        p.alpha -= 0.018;
+
+        if (p.alpha <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = p.color;
+        ctx.font = `bold ${Math.round(p.size)}px serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(p.symbol, p.x, p.y);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    /**
+     * =========================================================================
+     * 5. TOOLBAR CONTROLS, FULLSCREEN & KEYBOARD LISTENERS
+     * =========================================================================
+     */
+    function stopAutoPlay() {
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+        document.getElementById('autoplay-icon').textContent = '▶';
+        document.getElementById('autoplay-label').textContent = '自動播放';
+      }
+    }
+
+    function toggleAutoPlay() {
+      if (autoPlayTimer) {
+        stopAutoPlay();
+        return;
+      }
+      if (currentStep === TOTAL_STEPS) {
+        goToStep(0);
+      } else if (currentStep === 0) {
+        nextSpread();
+      }
+      document.getElementById('autoplay-icon').textContent = '⏸';
+      document.getElementById('autoplay-label').textContent = '播放中';
+      autoPlayTimer = setInterval(() => {
+        if (currentStep < TOTAL_STEPS) {
+          nextSpread();
+        } else {
+          stopAutoPlay();
+        }
+      }, 7600);
+    }
+
+    document.getElementById('toggle-autoplay-btn').addEventListener('click', toggleAutoPlay);
+
+    document.getElementById('toggle-angle-btn').addEventListener('click', () => {
+      const isReading = document.body.classList.toggle('reading-angle');
+      document.getElementById('angle-label').textContent = isReading
+        ? '正面閱讀視角'
+        : '斜角立體投影視角';
+      setTimeout(() => {
+        syncProjectionBounds();
+      }, 450);
+    });
+
+    document.getElementById('toggle-cues-btn').addEventListener('click', () => {
+      gameCuesEnabled = !gameCuesEnabled;
+      document.body.classList.toggle('pure-mode', !gameCuesEnabled);
+      document.getElementById('cue-status').textContent = gameCuesEnabled ? '開啟' : '純淨';
+      const dot = document.getElementById('cue-dot');
+      dot.className = gameCuesEnabled
+        ? 'w-2 h-2 rounded-full bg-rose-400 animate-pulse'
+        : 'w-2 h-2 rounded-full bg-stone-500';
+    });
+
+    document.getElementById('toggle-sound-btn').addEventListener('click', () => {
+      SoundEngine.enabled = !SoundEngine.enabled;
+      document.getElementById('sound-icon').textContent = SoundEngine.enabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = SoundEngine.enabled ? '音效開啟' : '音效靜音';
+      if (SoundEngine.enabled) {
+        SoundEngine.playSparkleBurst();
+      }
+    });
+
+    const fullscreenBtn = document.getElementById('fullscreen-btn');
+    const fullscreenLabel = document.getElementById('fullscreen-label');
+    const exitFullscreenHudBtn = document.getElementById('exit-fullscreen-hud-btn');
+    const toastBanner = document.getElementById('toast-banner');
+    let toastTimer = null;
+
+    function showToast(message) {
+      if (!toastBanner) return;
+      toastBanner.textContent = message;
+      toastBanner.classList.remove('opacity-0', '-translate-y-2');
+      toastBanner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBanner.classList.remove('opacity-100', 'translate-y-0');
+        toastBanner.classList.add('opacity-0', '-translate-y-2');
+      }, 2500);
+    }
+
+    function updateFullscreenButtonState(isActive) {
+      if (fullscreenLabel) {
+        fullscreenLabel.textContent = isActive ? '退出全螢幕' : '全螢幕';
+      }
+      fullscreenBtn.classList.toggle('bg-rose-500/30', isActive);
+      fullscreenBtn.classList.toggle('text-rose-200', isActive);
+      fullscreenBtn.classList.toggle('border-rose-400/60', isActive);
+    }
+
+    async function exitFullscreenMode(silent = false) {
+      const nativeFsElement = document.fullscreenElement || document.webkitFullscreenElement;
+      document.body.classList.remove('theatre-fullscreen');
+
+      if (nativeFsElement) {
+        try {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        } catch (err) {
+          // Ignore exitFullscreen errors
+        }
+      }
+
+      updateFullscreenButtonState(false);
+      if (!silent) {
+        showToast('已退出全螢幕模式');
+      }
+      requestAnimationFrame(() => {
+        syncProjectionBounds();
+      });
+      setTimeout(() => {
+        syncProjectionBounds();
+      }, 460);
+    }
+
+    async function toggleFullscreenMode() {
+      if (isAnyFullscreenActive()) {
+        await exitFullscreenMode(false);
+        return;
+      }
+
+      const docEl = document.documentElement;
+      const canNative = Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+
+      if (canNative) {
+        try {
+          if (docEl.requestFullscreen) {
+            await docEl.requestFullscreen();
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+          }
+        } catch (err) {
+          // Native fullscreen blocked by iframe sandbox; fall back cleanly below
+        }
+      }
+
+      document.body.classList.add('theatre-fullscreen');
+      updateFullscreenButtonState(true);
+
+      const nativeSucceeded = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      showToast(nativeSucceeded ? '已進入全螢幕投影模式' : '已進入沉浸式劇院全螢幕模式');
+
+      requestAnimationFrame(() => {
+        syncProjectionBounds();
+      });
+      setTimeout(() => {
+        syncProjectionBounds();
+      }, 460);
+    }
+
+    fullscreenBtn.addEventListener('click', toggleFullscreenMode);
+    if (exitFullscreenHudBtn) {
+      exitFullscreenHudBtn.addEventListener('click', () => exitFullscreenMode(false));
+    }
+    if (hudPrevBtn) {
+      hudPrevBtn.addEventListener('click', () => {
+        stopAutoPlay();
+        prevSpread();
+      });
+    }
+    if (hudNextBtn) {
+      hudNextBtn.addEventListener('click', () => {
+        stopAutoPlay();
+        nextSpread();
+      });
+    }
+
+    function handleNativeFullscreenChange() {
+      const nativeActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!nativeActive && document.body.classList.contains('theatre-fullscreen')) {
+        document.body.classList.remove('theatre-fullscreen');
+      }
+      const active = isAnyFullscreenActive();
+      updateFullscreenButtonState(active);
+      setTimeout(() => {
+        syncProjectionBounds();
+      }, 300);
+    }
+
+    document.addEventListener('fullscreenchange', handleNativeFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleNativeFullscreenChange);
+
+    prevBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      prevSpread();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      nextSpread();
+    });
+
+    hologramSceneCardEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      triggerHologramBurst(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (rulesModalEl && rulesModalEl.classList.contains('open')) {
+          e.preventDefault();
+          closeRulesModal();
+          return;
+        }
+        if (document.body.classList.contains('theatre-fullscreen')) {
+          e.preventDefault();
+          exitFullscreenMode(false);
+          return;
+        }
+      }
+      if (rulesModalEl && rulesModalEl.classList.contains('open')) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        stopAutoPlay();
+        nextSpread();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stopAutoPlay();
+        prevSpread();
+      }
+    });
+
+    /**
+     * =========================================================================
+     * 6. GAME RULES MODAL & INTERACTIVE DUAL-CIRCLE SCHEMATIC DIAGRAM
+     * =========================================================================
+     */
+    const rulesModalEl = document.getElementById('rules-modal');
+    const openRulesBtn = document.getElementById('open-rules-btn');
+    const footerRulesLink = document.getElementById('footer-rules-link');
+    const closeRulesBtn = document.getElementById('close-rules-btn');
+    const closeRulesBottomBtn = document.getElementById('close-rules-bottom-btn');
+    const diagramLayerEl = document.getElementById('diagram-dynamic-layer');
+    const diagramStatusBadge = document.getElementById('diagram-status-badge');
+    const diagramCountTitle = document.getElementById('diagram-count-title');
+    const togglePairCountBtn = document.getElementById('toggle-pair-count-btn');
+
+    let pairCount = 10; // Default: 20 players total (Inner 10 facing outward + Outer 10 facing inward)
+    let innerGifts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    let outerGifts = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+
+    function resetSimulationGifts() {
+      innerGifts = Array.from({ length: pairCount }, (_, i) => i + 1);
+      outerGifts = Array.from({ length: pairCount }, (_, i) => pairCount + i + 1);
+      if (diagramCountTitle) {
+        diagramCountTitle.textContent = `俯視站位示意圖（總共${pairCount * 2}人：內圈${pairCount}人 ⇄ 外圈${pairCount}人）`;
+      }
+      if (togglePairCountBtn) {
+        togglePairCountBtn.textContent = pairCount === 10 ? '切換為 10人局（內5＋外5）' : '切回 20人局（內10＋外10）';
+      }
+      if (diagramStatusBadge) {
+        diagramStatusBadge.textContent = `初始站位：內圈${pairCount}人朝外 ⇄ 外圈${pairCount}人朝內`;
+      }
+    }
+
+    function openRulesModal() {
+      if (!rulesModalEl) return;
+      stopAutoPlay();
+      renderDualCircleDiagram('initial');
+      rulesModalEl.classList.add('open');
+    }
+
+    function closeRulesModal() {
+      if (!rulesModalEl) return;
+      rulesModalEl.classList.remove('open');
+    }
+
+    function renderDualCircleDiagram(mode = 'initial') {
+      if (!diagramLayerEl) return;
+
+      const cx = 290;
+      const cy = 290;
+      const rInner = 112;
+      const rOuter = 222;
+      const rInnerGift = 72;
+      const rOuterGift = 264;
+      const innerNodeR = pairCount === 10 ? 15 : 18;
+      const outerNodeR = pairCount === 10 ? 17 : 20;
+
+      const svgParts = [
+        `
+        <defs>
+          <marker id="arrow-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fb7185"/>
+          </marker>
+          <marker id="arrow-emerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#34d399"/>
+          </marker>
+          <marker id="arrow-purple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#c084fc"/>
+          </marker>
+        </defs>
+        `
+      ];
+
+      const innerCoords = [];
+      const outerCoords = [];
+
+      for (let i = 0; i < pairCount; i++) {
+        const angle = -Math.PI / 2 + (Math.PI * 2 * i) / pairCount;
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+
+        innerCoords.push({
+          angle,
+          cosA,
+          sinA,
+          x: cx + rInner * cosA,
+          y: cy + rInner * sinA,
+          gx: cx + rInnerGift * cosA,
+          gy: cy + rInnerGift * sinA
+        });
+
+        outerCoords.push({
+          angle,
+          cosA,
+          sinA,
+          x: cx + rOuter * cosA,
+          y: cy + rOuter * sinA,
+          gx: cx + rOuterGift * cosA,
+          gy: cy + rOuterGift * sinA
+        });
+      }
+
+      // 1. Face-to-Face Pairing Radial Sight Lines
+      for (let i = 0; i < pairCount; i++) {
+        const inn = innerCoords[i];
+        const out = outerCoords[i];
+        const isAcross = mode === 'across';
+        const x1 = inn.x + inn.cosA * (innerNodeR + 5);
+        const y1 = inn.y + inn.sinA * (innerNodeR + 5);
+        const x2 = out.x - out.cosA * (outerNodeR + 5);
+        const y2 = out.y - out.sinA * (outerNodeR + 5);
+
+        svgParts.push(`
+          <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+            stroke="${isAcross ? '#c084fc' : 'rgba(244, 63, 94, 0.25)'}"
+            stroke-width="${isAcross ? '2.4' : '1.2'}"
+            ${isAcross ? 'class="diagram-arrow-flow" marker-start="url(#arrow-purple)" marker-end="url(#arrow-purple)"' : 'stroke-dasharray="3 4"'} />
+        `);
+      }
+
+      // 2. Animated Directional Pass Arrows for Left / Right Simulation
+      if (mode === 'left' || mode === 'right') {
+        const isLeft = mode === 'left';
+        const strokeColor = isLeft ? '#fb7185' : '#34d399';
+        const markerUrl = isLeft ? 'url(#arrow-rose)' : 'url(#arrow-emerald)';
+        const stepAngle = (Math.PI * 2) / pairCount;
+        const arcTrimInner = 0.17;
+        const arcTrimOuter = 0.11;
+
+        for (let i = 0; i < pairCount; i++) {
+          // Inner player facing outward: Left = counter-clockwise (-1), Right = clockwise (+1)
+          const innerDir = isLeft ? -1 : 1;
+          const aStartIn = innerCoords[i].angle + innerDir * arcTrimInner;
+          const aEndIn = innerCoords[i].angle + innerDir * (stepAngle - arcTrimInner);
+          const sxIn = cx + rInner * Math.cos(aStartIn);
+          const syIn = cy + rInner * Math.sin(aStartIn);
+          const exIn = cx + rInner * Math.cos(aEndIn);
+          const eyIn = cy + rInner * Math.sin(aEndIn);
+          const sweepIn = innerDir === 1 ? 1 : 0;
+
+          svgParts.push(`
+            <path d="M ${sxIn.toFixed(1)} ${syIn.toFixed(1)} A ${rInner} ${rInner} 0 0 ${sweepIn} ${exIn.toFixed(1)} ${eyIn.toFixed(1)}"
+              fill="none" stroke="${strokeColor}" stroke-width="2.2"
+              class="diagram-arrow-flow" marker-end="${markerUrl}"/>
+          `);
+
+          // Outer player facing inward: Left = clockwise (+1), Right = counter-clockwise (-1)
+          const outerDir = isLeft ? 1 : -1;
+          const aStartOut = outerCoords[i].angle + outerDir * arcTrimOuter;
+          const aEndOut = outerCoords[i].angle + outerDir * (stepAngle - arcTrimOuter);
+          const sxOut = cx + rOuter * Math.cos(aStartOut);
+          const syOut = cy + rOuter * Math.sin(aStartOut);
+          const exOut = cx + rOuter * Math.cos(aEndOut);
+          const eyOut = cy + rOuter * Math.sin(aEndOut);
+          const sweepOut = outerDir === 1 ? 1 : 0;
+
+          svgParts.push(`
+            <path d="M ${sxOut.toFixed(1)} ${syOut.toFixed(1)} A ${rOuter} ${rOuter} 0 0 ${sweepOut} ${exOut.toFixed(1)} ${eyOut.toFixed(1)}"
+              fill="none" stroke="${strokeColor}" stroke-width="2.4"
+              class="diagram-arrow-flow" marker-end="${markerUrl}"/>
+          `);
+        }
+      }
+
+      // 3. Render Inner Ring Players (Facing Outward) & Outer Ring Players (Facing Inward)
+      for (let i = 0; i < pairCount; i++) {
+        const inn = innerCoords[i];
+        const out = outerCoords[i];
+
+        // Outward facing indicator dot for inner player
+        const inEyeX = inn.x + inn.cosA * (innerNodeR + 3.5);
+        const inEyeY = inn.y + inn.sinA * (innerNodeR + 3.5);
+
+        // Inward facing indicator dot for outer player
+        const outEyeX = out.x - out.cosA * (outerNodeR + 3.5);
+        const outEyeY = out.y - out.sinA * (outerNodeR + 3.5);
+
+        svgParts.push(`
+          <!-- Inner Player ${i + 1} -->
+          <g>
+            <circle cx="${inEyeX.toFixed(1)}" cy="${inEyeY.toFixed(1)}" r="3.2" fill="#fde047"/>
+            <circle cx="${inn.x.toFixed(1)}" cy="${inn.y.toFixed(1)}" r="${innerNodeR}" fill="#451a03" stroke="#fbbf24" stroke-width="2"/>
+            <text x="${inn.x.toFixed(1)}" y="${(inn.y + 3.8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="bold" fill="#fef3c7">內${i + 1}</text>
+            <rect x="${(inn.gx - 15).toFixed(1)}" y="${(inn.gy - 8.5).toFixed(1)}" width="30" height="17" rx="8.5" fill="#18121e" stroke="#f59e0b" stroke-width="1.2"/>
+            <text x="${inn.gx.toFixed(1)}" y="${(inn.gy + 3.2).toFixed(1)}" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#fde047">🎁${innerGifts[i]}</text>
+          </g>
+
+          <!-- Outer Player ${i + 1} -->
+          <g>
+            <circle cx="${outEyeX.toFixed(1)}" cy="${outEyeY.toFixed(1)}" r="3.4" fill="#38bdf8"/>
+            <circle cx="${out.x.toFixed(1)}" cy="${out.y.toFixed(1)}" r="${outerNodeR}" fill="#0c4a6e" stroke="#7dd3fc" stroke-width="2"/>
+            <text x="${out.x.toFixed(1)}" y="${(out.y + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#e0f2fe">外${i + 1}</text>
+            <rect x="${(out.gx - 16).toFixed(1)}" y="${(out.gy - 9).toFixed(1)}" width="32" height="18" rx="9" fill="#18121e" stroke="#38bdf8" stroke-width="1.2"/>
+            <text x="${out.gx.toFixed(1)}" y="${(out.gy + 3.4).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="bold" fill="#bae6fd">🎁${outerGifts[i]}</text>
+          </g>
+        `);
+      }
+
+      diagramLayerEl.innerHTML = svgParts.join('');
+    }
+
+    function simulatePass(action) {
+      if (action === 'reset') {
+        resetSimulationGifts();
+        renderDualCircleDiagram('initial');
+        return;
+      }
+
+      SoundEngine.playSparkleBurst();
+
+      if (action === 'left') {
+        // Outer passes clockwise (+1), Inner passes counter-clockwise (-1)
+        const nextOuter = outerGifts.map((_, i) => outerGifts[(i - 1 + pairCount) % pairCount]);
+        const nextInner = innerGifts.map((_, i) => innerGifts[(i + 1) % pairCount]);
+        outerGifts = nextOuter;
+        innerGifts = nextInner;
+        if (diagramStatusBadge) {
+          diagramStatusBadge.textContent = '←「左」：各自傳給自己左手邊的同圈夥伴';
+        }
+      } else if (action === 'right') {
+        // Outer passes counter-clockwise (-1), Inner passes clockwise (+1)
+        const nextOuter = outerGifts.map((_, i) => outerGifts[(i + 1) % pairCount]);
+        const nextInner = innerGifts.map((_, i) => innerGifts[(i - 1 + pairCount) % pairCount]);
+        outerGifts = nextOuter;
+        innerGifts = nextInner;
+        if (diagramStatusBadge) {
+          diagramStatusBadge.textContent = '「右」→：各自傳給自己右手邊的同圈夥伴';
+        }
+      } else if (action === 'across') {
+        const temp = innerGifts;
+        innerGifts = outerGifts;
+        outerGifts = temp;
+        if (diagramStatusBadge) {
+          diagramStatusBadge.textContent = `⇄「對面」：內圈${pairCount}人與外圈${pairCount}人面對面互換！`;
+        }
+      }
+
+      renderDualCircleDiagram(action);
+    }
+
+    if (openRulesBtn) {
+      openRulesBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openRulesModal();
+      });
+    }
+
+    if (footerRulesLink) {
+      footerRulesLink.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openRulesModal();
+      });
+    }
+
+    if (closeRulesBtn) {
+      closeRulesBtn.addEventListener('click', closeRulesModal);
+    }
+
+    if (rulesModalEl) {
+      rulesModalEl.addEventListener('click', (e) => {
+        if (e.target === rulesModalEl) {
+          closeRulesModal();
+        }
+      });
+    }
+
+    if (togglePairCountBtn) {
+      togglePairCountBtn.addEventListener('click', () => {
+        pairCount = pairCount === 10 ? 5 : 10;
+        resetSimulationGifts();
+        renderDualCircleDiagram('initial');
+      });
+    }
+
+    document.querySelectorAll('.sim-pass-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.simAction;
+        if (action) {
+          simulatePass(action);
+        }
+      });
+    });
+
+    /**
+     * =========================================================================
+     * 7. TOUCH SWIPE GESTURES & WINDOW INITIALIZATION
+     * =========================================================================
+     */
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const stageEl = document.getElementById('stage-viewport');
+
+    stageEl.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      },
+      { passive: true }
+    );
+
+    stageEl.addEventListener(
+      'touchend',
+      (e) => {
+        if (e.changedTouches.length === 1) {
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+            stopAutoPlay();
+            if (dx < 0) {
+              nextSpread();
+            } else {
+              prevSpread();
+            }
+          }
+        }
+      },
+      { passive: true }
+    );
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initAmbientParticles();
+      syncProjectionBounds();
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      initAmbientParticles();
+      buildBookLeaves();
+      buildChapterPills();
+      resetSimulationGifts();
+      renderDualCircleDiagram('initial');
+      syncProjectionBounds();
+      updateBookState(0);
+      animateParticles();
+    };
+  </script>
+</body>
+</html>
